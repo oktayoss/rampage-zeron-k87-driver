@@ -54,6 +54,16 @@ Kök dizindeki Python betikleri (`listen.py`, `probe.py`, `send.py`, ...) bu bil
 
 > ⚠️ **Dikkat:** `probe.py` ve `send.py` alıcıya bilinmeyen komutlar gönderir. Bazı komutlar 2.4 GHz bağlantısını koparabilir ya da alıcıyı sıfırlayabilir (alıcıyı çıkarıp takmak düzeltir). Bluetooth tarafındaki `FE59` (Nordic DFU / yazılım güncelleme) servisine kesinlikle dokunmayın.
 
+## Katkıda bulunma
+
+Geliştirmeye açık bir proje: hata bildirimi için **Issues**, değişiklik için **Pull Request** açabilirsin. Özellikle ışık kontrolü (alıcının ışık komutları) ve başka Rampage / benzer klavyelerin desteği için yardıma açığız.
+
+Arayüz `app/ui` klasöründe (HTML/CSS/JS), cihaz ve makro motoru `app/src` klasöründe (C++). Arayüzde yaptığın değişikliği görmek için yeniden derlemeye gerek yok: dosyaları `app/build/ui` klasörüne kopyalayıp uygulamayı yeniden başlatman yeterli.
+
+## Lisans
+
+[MIT](LICENSE). Kodu serbestçe kullanabilir, değiştirebilir ve dağıtabilirsin; lisans metnini korumak yeterli.
+
 ## Not
 
 Rampage ile bir bağlantısı olmayan bağımsız bir projedir. Kullanım sorumluluğu kullanıcıya aittir.
