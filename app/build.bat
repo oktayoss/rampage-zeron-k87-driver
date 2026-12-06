@@ -19,11 +19,14 @@ if not defined VSDIR (
 call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 if not exist "%ROOT%build\obj" mkdir "%ROOT%build\obj"
 
+rem simge ve sürüm bilgisi
+rc /nologo /fo "%ROOT%build\obj\app.res" "%ROOT%res\app.rc" || exit /b 1
+
 cl /nologo /std:c++20 /EHsc /O2 /MT /utf-8 /W3 /DUNICODE /D_UNICODE /DNOMINMAX /DWIN32_LEAN_AND_MEAN ^
   /I"%WV2%\include" /Fo"%ROOT%build\obj\\" ^
   "%ROOT%src\main.cpp" "%ROOT%src\device.cpp" "%ROOT%src\macro.cpp" ^
   /Fe"%ROOT%build\ZeronControl.exe" ^
-  /link /SUBSYSTEM:WINDOWS "%WV2%\x64\WebView2LoaderStatic.lib" ^
+  /link /SUBSYSTEM:WINDOWS "%ROOT%build\obj\app.res" "%WV2%\x64\WebView2LoaderStatic.lib" ^
   user32.lib gdi32.lib shell32.lib ole32.lib oleaut32.lib dwmapi.lib hid.lib setupapi.lib advapi32.lib version.lib comdlg32.lib || exit /b 1
 
 if exist "%ROOT%build\ui" rmdir /s /q "%ROOT%build\ui"

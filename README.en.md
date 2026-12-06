@@ -14,6 +14,8 @@ An unofficial Windows control app for the **Rampage K87 Zeron** keyboard. The ke
 
 > If Windows shows "Windows protected your PC", click **More info → Run anyway**. The warning appears because the app is not code-signed.
 
+Optionally, right-click `install.ps1` in the extracted folder and choose **Run with PowerShell** to install the app: it is copied to your programs folder and gets Desktop and Start menu shortcuts (so Windows search finds "Zeron Control"). To remove it: `install.ps1 -Uninstall`.
+
 Keep the `ui` folder next to the exe. Requires Windows 10/11. The WebView2 Runtime is preinstalled on Windows 11 and up-to-date Windows 10; otherwise get it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 ## Features
