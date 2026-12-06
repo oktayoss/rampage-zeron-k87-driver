@@ -6,17 +6,15 @@ An unofficial Windows control app for the **Rampage K87 Zeron** keyboard. The ke
 
 > The app's interface is currently in **Turkish** only.
 
-## Download and use
+## Download and install
 
-1. Download the latest `ZeronControl-...-win64.zip` from **Releases** on the right.
-2. Extract the zip to a folder (for example `Documents\ZeronControl`).
-3. Run `ZeronControl.exe`. No installation needed.
+1. Download the latest `ZeronControlSetup-....exe` from **Releases** on the right.
+2. Run it and finish the setup. The **"Create a desktop shortcut"** box comes checked; uncheck it if you don't want one.
+3. The app is added to the Start menu: type **Zeron Control** in Windows search to open it.
 
 > If Windows shows "Windows protected your PC", click **More info → Run anyway**. The warning appears because the app is not code-signed.
 
-Optionally, right-click `install.ps1` in the extracted folder and choose **Run with PowerShell** to install the app: it is copied to your programs folder and gets Desktop and Start menu shortcuts (so Windows search finds "Zeron Control"). To remove it: `install.ps1 -Uninstall`.
-
-Keep the `ui` folder next to the exe. Requires Windows 10/11. The WebView2 Runtime is preinstalled on Windows 11 and up-to-date Windows 10; otherwise get it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
+No admin rights needed. To remove it: **Settings → Apps → Zeron Control → Uninstall**. Requires Windows 10/11. The WebView2 Runtime is preinstalled on Windows 11 and up-to-date Windows 10; otherwise get it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 ## Features
 
@@ -43,6 +41,8 @@ app\build.bat
 ```
 
 The first build downloads the WebView2 SDK from NuGet automatically. Output: `app\build\ZeronControl.exe` (together with the `ui` folder next to it).
+
+The installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`): running `app\installer.bat` produces `app\build\ZeronControlSetup-<version>.exe`.
 
 Settings are stored in `%APPDATA%\ZeronControl\config.json`.
 
