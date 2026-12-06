@@ -1,0 +1,59 @@
+# Zeron Control
+
+**Rampage K87 Zeron** klavye için resmi olmayan Windows kontrol uygulaması. Klavyenin kendi yazılımı olmadığı için sıfırdan yazıldı.
+
+## İndir ve kullan
+
+1. Sağdaki **Releases** bölümünden en son `ZeronControl-...-win64.zip` dosyasını indir.
+2. Zip'i bir klasöre çıkar (örneğin `Belgeler\ZeronControl`).
+3. `ZeronControl.exe`'yi çalıştır. Kurulum gerekmez.
+
+> Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır**'a tıkla. Uygulama imzalı olmadığı için bu uyarı çıkar.
+
+`ui` klasörü exe'nin yanında kalmalı. Windows 10/11 gerekir; WebView2 Runtime Windows 11'de ve güncel Windows 10'da zaten yüklüdür, yoksa [Microsoft'tan](https://developer.microsoft.com/microsoft-edge/webview2/) indirilebilir.
+
+## Özellikler
+
+- **Bağlantı durumu:** Klavyenin Bluetooth 1, Bluetooth 2 ya da 2.4 GHz alıcı üzerinden bağlı olduğunu canlı gösterir.
+- **Pil:** Bluetooth üzerinden pil yüzdesi, şarj olup olmadığı tahmini ve düşük pil bildirimi.
+- **Klavye haritası:** Türkçe Q %75 dizilimin tamamı; makro ya da eylem atanan tuşlar renkli görünür, basılan tuşlar canlı yanar.
+- **Makrolar:** Tuş dizisi, metin ve bekleme adımları; kaydet ile canlı kayıt; bir kez / tekrarla / aç-kapat döngü modları.
+- **Tuş eylemleri:** Bir tuşa
+  - başka bir tuş ya da kısayol (Ctrl + C gibi),
+  - program, dosya veya web sitesi açma,
+  - metin yazma,
+  - makro çalıştırma
+  görevi verilebilir ya da tuş devre dışı bırakılabilir.
+- Sistem tepsisinde çalışma, Windows ile başlama, açık/koyu tema, ayarları dışa/içe aktarma.
+
+Makro ve eylemler yazılım tarafında (Windows klavye kancası ile) çalışır; klavyenin belleğine bir şey yazılmaz. Uygulama açıkken geçerlidir ve Windows klavyeleri ayırt etmediği için bağlı tüm klavyelerde çalışır.
+
+## Kurulum / derleme
+
+Gerekenler: Windows 10/11, **Visual Studio 2022 veya üstü** ("Desktop development with C++" iş yükü), WebView2 Runtime (Windows 11'de hazır gelir).
+
+```bat
+app\build.bat
+```
+
+İlk derlemede WebView2 SDK NuGet'ten otomatik indirilir. Çıktı: `app\build\ZeronControl.exe` (yanındaki `ui` klasörüyle birlikte).
+
+Ayarlar `%APPDATA%\ZeronControl\config.json` dosyasında tutulur.
+
+## Klavye hakkında öğrenilenler
+
+| | |
+|---|---|
+| 2.4 GHz alıcı | USB `VID 32C2 / PID 0018`, "Rampage ZERON". Arayüz 2'de üretici kanalı: usage page `0xFFB5`, report ID `0xB5`, 8 baytlık raporlar. |
+| Bağlantı sorgusu | `B5 01 00 00 00 00 00 00` → klavye bağlıysa cevapta adres baytları dolu, değilse sıfır. |
+| Bluetooth | `VID 32C2 / PID 6621` (Nordic nRF52). Üretici HID kanalı yok; pil yüzdesi Windows'un BLE pil servisi üzerinden okunur. |
+| USB-C kablo | Sadece şarj; veri yok. |
+| Işık | Fn tuşlarıyla klavyenin içinde yönetiliyor, bilgisayara bir şey gönderilmiyor. Bilgisayardan kontrol etmenin yolu henüz bulunamadı. |
+
+Kök dizindeki Python betikleri (`listen.py`, `probe.py`, `send.py`, ...) bu bilgileri çıkarmak için kullanıldı ve `hidapi` (`pip install hidapi`) ister.
+
+> ⚠️ **Dikkat:** `probe.py` ve `send.py` alıcıya bilinmeyen komutlar gönderir. Bazı komutlar 2.4 GHz bağlantısını koparabilir ya da alıcıyı sıfırlayabilir (alıcıyı çıkarıp takmak düzeltir). Bluetooth tarafındaki `FE59` (Nordic DFU / yazılım güncelleme) servisine kesinlikle dokunmayın.
+
+## Not
+
+Rampage ile bir bağlantısı olmayan bağımsız bir projedir. Kullanım sorumluluğu kullanıcıya aittir.
