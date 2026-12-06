@@ -12,6 +12,8 @@
 
 > Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır**'a tıkla. Uygulama imzalı olmadığı için bu uyarı çıkar.
 
+**Güncellemeler:** Uygulama yeni sürümleri kendisi denetler; yeni sürüm çıkınca sol menüde **Güncelle** düğmesi belirir. Tıklayınca indirilip kurulur ve uygulama yeniden açılır (Ayarlar → Güncellemeler'den kapatılabilir).
+
 Yönetici izni gerekmez. Kaldırmak için: **Ayarlar → Uygulamalar → Zeron Control → Kaldır**. Windows 10/11 gerekir; WebView2 Runtime Windows 11'de ve güncel Windows 10'da zaten yüklüdür, yoksa [Microsoft'tan](https://developer.microsoft.com/microsoft-edge/webview2/) indirilebilir.
 
 ## Özellikler

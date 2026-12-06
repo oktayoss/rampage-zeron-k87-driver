@@ -17,6 +17,7 @@
 #include "device.h"
 #include "json.h"
 #include "macro.h"
+#include "update.h"
 
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
@@ -48,6 +49,10 @@ bool g_uiReady = false;
 Json g_config;
 std::string g_lastStatus;
 bool g_lowNotified = false;
+std::string g_lastUpdate;          // son güncelleme denetimi sonucu (arayüz yeniden yüklenince tekrar gönderilir)
+std::string g_updateNotifiedFor;   // tepsi bildirimi gösterilen sürüm
+constexpr UINT_PTR ID_TIMER_UPDATE = 2001;
+constexpr UINT kUpdateFirstDelay = 15 * 1000, kUpdateInterval = 24 * 60 * 60 * 1000;
 std::wstring g_trayTip = L"Zeron Control";
 
 std::wstring g_exeDir, g_dataDir, g_configPath;
@@ -92,7 +97,7 @@ void InitPaths() {
 
 Json DefaultConfig() {
     return Json::parse(R"({"settings":{"autostart":false,"closeToTray":true,"notify":true,"lowBattery":20,
-        "theme":"dark","pollDongle":true,"enabled":true},"macros":[],"remaps":[]})");
+        "theme":"dark","pollDongle":true,"enabled":true,"autoUpdate":true},"macros":[],"remaps":[]})");
 }
 
 const Json& Settings() { return g_config["settings"]; }
@@ -213,6 +218,7 @@ void HandleUiMessage(const std::string& text) {
         g_uiReady = true;
         SendConfig("init");
         if (!g_lastStatus.empty()) SendToUi(g_lastStatus);
+        if (!g_lastUpdate.empty()) SendToUi(g_lastUpdate);
     } else if (cmd == "saveConfig") {
         if (msg["config"].t == Json::Obj) {
             g_config = msg["config"];
@@ -268,6 +274,10 @@ void HandleUiMessage(const std::string& text) {
         }
         out.set("keys", keys);
         SendToUi(out.dump());
+    } else if (cmd == "checkUpdate") {
+        update::CheckAsync(g_hwnd, kVersion, true);
+    } else if (cmd == "installUpdate") {
+        update::InstallAsync(g_hwnd, Lang());
     } else if (cmd == "refresh") {
         device::RefreshNow();
     } else if (cmd == "openConfigFolder") {
@@ -535,6 +545,33 @@ LRESULT CALLBACK WndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         delete s;
         return 0;
     }
+    case WM_TIMER:
+        if (wp == ID_TIMER_UPDATE) {
+            SetTimer(h, ID_TIMER_UPDATE, kUpdateInterval, nullptr);
+            if (Settings()["autoUpdate"].boolean(true)) update::CheckAsync(h, kVersion, false);
+        }
+        return 0;
+    case update::WM_APP_UPDATE: {
+        auto* s = reinterpret_cast<std::string*>(lp);
+        Json j = Json::parse(*s);
+        std::string type = j["type"].str();
+        if (type == "update") g_lastUpdate = *s;
+        SendToUi(*s);
+        delete s;
+        if (type == "updateLaunched") {
+            // kurulum uygulamayı kapatıp yeniden açacak
+            g_quitting = true;
+            DestroyWindow(h);
+        } else if (type == "update" && j["state"].str() == "available" && !j["manual"].boolean() &&
+                   !IsWindowVisible(h) && g_updateNotifiedFor != j["latest"].str()) {
+            g_updateNotifiedFor = j["latest"].str();
+            std::wstring v = Wide(j["latest"].str());
+            Balloon(T(L"Yeni sürüm hazır", L"Update available"),
+                    Lang() == "en" ? L"Zeron Control " + v + L" is available. Open the app to update."
+                                   : L"Zeron Control " + v + L" çıktı. Güncellemek için uygulamayı aç.");
+        }
+        return 0;
+    }
     case macro::WM_APP_HOOK: {
         auto* s = reinterpret_cast<std::string*>(lp);
         SendToUi(*s);
@@ -601,6 +638,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmdLine, int) {
     g_hookOk = macro::Install(g_hwnd);
     ApplyConfig();
     device::Start(g_hwnd);
+    SetTimer(g_hwnd, ID_TIMER_UPDATE, kUpdateFirstDelay, nullptr);
     CreateWebView();
 
     if (!startHidden) {

@@ -90,8 +90,8 @@ const comboText = c => comboParts(c).join(' + ');
 const sameCombo = (a, b) => a && b && a.vk && a.vk === b.vk && !!a.ctrl === !!b.ctrl && !!a.shift === !!b.shift && !!a.alt === !!b.alt && !!a.win === !!b.win;
 
 /* ================= durum ================= */
-const DEFAULT_SETTINGS = { autostart: false, closeToTray: true, notify: true, lowBattery: 20, theme: 'dark', pollDongle: true, enabled: true };
-const S = { config: null, status: null, info: {}, view: 'overview', selMacro: null, rec: null, picker: null, running: new Set(), activity: [], kbSel: null, pressed: new Set(), caps: false, knobTimer: 0 };
+const DEFAULT_SETTINGS = { autostart: false, closeToTray: true, notify: true, lowBattery: 20, theme: 'dark', pollDongle: true, enabled: true, autoUpdate: true };
+const S = { config: null, status: null, info: {}, view: 'overview', selMacro: null, rec: null, picker: null, running: new Set(), activity: [], kbSel: null, pressed: new Set(), caps: false, knobTimer: 0, update: null };
 
 function normalize(c) {
   c = c && typeof c === 'object' ? c : {};
@@ -175,6 +175,28 @@ function onMessage(m) {
     case 'keyLive':
       onKeyLive(m);
       break;
+    case 'update':
+      S.update = Object.assign({}, m, { checking: false });
+      renderUpdate();
+      if (m.manual) {
+        if (m.state === 'available') toast(t('Yeni sürüm hazır: {v}', { v: m.latest }), 'ok', 'download');
+        else if (m.state === 'none') toast(t('En güncel sürümü kullanıyorsun'), 'ok');
+        else toast(t('Güncelleme denetlenemedi. İnternet bağlantını kontrol et.'), 'warn');
+      }
+      break;
+    case 'updateProgress':
+      S.update = Object.assign({}, S.update, { downloading: true, pct: m.pct });
+      renderUpdate();
+      break;
+    case 'updateError':
+      S.update = Object.assign({}, S.update, { downloading: false });
+      renderUpdate();
+      toast(t('Güncelleme indirilemedi. Daha sonra tekrar dene.'), 'warn');
+      break;
+    case 'updateLaunched':
+      S.update = Object.assign({}, S.update, { downloading: true, pct: 100, launched: true });
+      renderUpdate();
+      break;
     case 'macroDone':
       S.running.delete(m.id);
       if (S.view === 'macros') renderMacroList();
@@ -195,6 +217,7 @@ function renderAll() {
   renderSettings();
   renderKeyboard();
   renderKeyDetail();
+  renderUpdate();
 }
 
 function applyTheme() {
@@ -1277,8 +1300,12 @@ function renderSettings() {
         ${row(t('2.4G alıcı'), t('USB 32C2:0018 · kontrol kanalı 0xFFB5'))}
         ${row('Bluetooth', '32C2:6621 · Nordic nRF52')}
         ${row(t('Klavye kancası'), info.hookOk ? t('Çalışıyor') : t('Kurulamadı'))}
-        ${row(t('Sürüm'), 'Zeron Control ' + (info.version || ''))}
       </div>
+    </div>
+    <div class="card">
+      <div class="card-title">${ic('download')}${t('Güncellemeler')}</div>
+      ${toggleRow('autoUpdate', t('Güncellemeleri otomatik denetle'), t('Açılışta ve günde bir kez GitHub\'da yeni sürüm olup olmadığına bakar. Güncelleme sadece sen onaylayınca kurulur.'))}
+      <div class="setting update-box" id="update-box"></div>
     </div>
     <div class="card">
       <div class="card-title">${ic('folder')}${t('Veri')}</div>
@@ -1289,6 +1316,66 @@ function renderSettings() {
       <div class="setting"><div><div class="s-title">${t('Ayar klasörü')}</div><div class="s-desc">${esc(info.configPath || '')}</div></div>
         <button class="btn" data-act="folder">${ic('folder')}${t('Klasörü aç')}</button></div>
     </div>`;
+}
+
+// sol menüdeki kart + Ayarlar'daki satır
+function renderUpdate() {
+  const u = S.update || {};
+  const ver = (S.info && S.info.version) || '';
+  const avail = u.state === 'available';
+  const bar = `<div class="progress"><i style="width:${Math.max(0, u.pct || 0)}%"></i></div>`;
+  const dlText = u.launched ? t('Kuruluyor… uygulama yeniden açılacak')
+    : t('İndiriliyor… {p}', { p: u.pct >= 0 ? pct(u.pct) : '' });
+
+  const card = $('#update-card');
+  if (card) {
+    card.classList.toggle('hidden', !avail);
+    card.innerHTML = !avail ? '' : `
+      <div class="label">${ic('download')}${esc(t('Yeni sürüm: {v}', { v: u.latest }))}</div>
+      ${u.downloading ? `<div class="sub">${esc(dlText)}</div>${bar}`
+        : `<button class="btn primary" data-update="install">${t('Güncelle')}</button>`}`;
+  }
+
+  const box = $('#update-box');
+  if (box) {
+    let desc = 'Zeron Control ' + esc(ver);
+    if (u.checking) desc += ' · ' + t('Denetleniyor…');
+    else if (avail) desc += ' · ' + esc(t('{v} sürümü hazır', { v: u.latest }));
+    else if (u.state === 'none') desc += ' · ' + t('En güncel sürüm');
+    else if (u.state === 'error') desc += ' · ' + t('Denetlenemedi');
+    const actions = u.downloading
+      ? `<span class="muted small">${esc(dlText)}</span>${bar}`
+      : avail
+        ? `<button class="btn" data-update="notes">${t('Neler yeni?')}</button><button class="btn primary" data-update="install">${ic('download')}${t('Güncelle')}</button>`
+        : `<button class="btn" data-update="check" ${u.checking ? 'disabled' : ''}>${ic('refresh')}${t('Şimdi denetle')}</button>`;
+    box.innerHTML = `<div><div class="s-title">${t('Sürüm')}</div><div class="s-desc">${desc}</div></div><div class="update-actions">${actions}</div>`;
+  }
+}
+
+function onUpdateClick(e) {
+  const b = e.target.closest('[data-update]');
+  if (!b) return;
+  const act = b.dataset.update;
+  if (act === 'check') {
+    S.update = Object.assign({}, S.update, { checking: true });
+    renderUpdate();
+    send({ cmd: 'checkUpdate' });
+  } else if (act === 'install') {
+    S.update = Object.assign({}, S.update, { downloading: true, pct: 0 });
+    renderUpdate();
+    send({ cmd: 'installUpdate' });
+  } else if (act === 'notes') {
+    const u = S.update || {};
+    const m = $('#modal');
+    m.innerHTML = `<div class="modal-box"><h2>${esc(t('Yeni sürüm: {v}', { v: u.latest }))}</h2>
+      <div class="muted" style="white-space:pre-wrap;max-height:340px;overflow:auto">${esc(u.notes || '')}</div>
+      <div class="modal-foot"><button class="btn" data-r="close">${t('Kapat')}</button><button class="btn primary" data-update="install">${ic('download')}${t('Güncelle')}</button></div></div>`;
+    m.classList.remove('hidden');
+    m.onclick = ev => {
+      if (ev.target.closest('[data-update=install]')) { closeModal(); onUpdateClick(ev); }
+      else if (ev.target === m || ev.target.closest('[data-r=close]')) closeModal();
+    };
+  }
 }
 
 function onSettingsChange(e) {
@@ -1307,10 +1394,11 @@ function onSettingsInput(e) {
 }
 
 function onSettingsClick(e) {
+  if (e.target.closest('[data-update]')) return onUpdateClick(e);
   const lg = e.target.closest('[data-lang]');
   if (lg) { setLanguage(lg.dataset.lang); return; }
   const th = e.target.closest('[data-theme]');
-  if (th) { S.config.settings.theme = th.dataset.theme; save(); applyTheme(); renderSettings(); return; }
+  if (th) { S.config.settings.theme = th.dataset.theme; save(); applyTheme(); renderSettings(); renderUpdate(); return; }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   if (b.dataset.act === 'folder') send({ cmd: 'openConfigFolder' });
@@ -1386,6 +1474,7 @@ function init() {
     renderKeyDetail();
   });
   $('#key-detail').addEventListener('click', onKeyDetailClick);
+  $('#update-card').addEventListener('click', onUpdateClick);
   new ResizeObserver(fitKeyboard).observe($('#kb-card'));
 
   if (host) {
@@ -1407,6 +1496,7 @@ function init() {
     document.body.classList.add('noanim');
     if (location.hash === '#ae') { go('remap'); openActionEditor(0x24, 'Home'); }
     else if (location.hash) { const [v, sel] = location.hash.slice(1).split('='); S.kbSel = sel || 'knob'; go(v); }
+    if (new URLSearchParams(location.search).has('upd')) onMessage({ type: 'update', state: 'available', latest: 'v1.2.0', current: '1.1.0', notes: '' });
     onMessage({ type: 'status', mode: 'BT1', dongle: { present: true, linked: 0, polled: true }, bt: [{ name: 'Rampage Zeron BT1', slot: 'BT1', connected: true, battery: 99 }], battery: 99, batteryTime: Date.now(), batterySource: 'live', time: Date.now() });
   }
 }
