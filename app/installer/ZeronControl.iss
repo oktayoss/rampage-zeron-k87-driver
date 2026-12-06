@@ -1,0 +1,63 @@
+﻿; Zeron Control kurulum programı (Inno Setup 6)
+; Derleme: app\installer.bat  →  app\build\ZeronControlSetup-<sürüm>.exe
+
+#define AppName "Zeron Control"
+#define AppVersion "1.0.2"
+#define AppExe "ZeronControl.exe"
+
+[Setup]
+AppId={{8F3C2A71-5B4E-4C1D-9A6E-2E7B0D4F9C13}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersion}
+AppPublisher=oktayoss
+AppPublisherURL=https://github.com/oktayoss/rampage-zeron-k87-driver
+AppSupportURL=https://github.com/oktayoss/rampage-zeron-k87-driver/issues
+AppUpdatesURL=https://github.com/oktayoss/rampage-zeron-k87-driver/releases
+DefaultDirName={localappdata}\Programs\ZeronControl
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+DisableReadyPage=yes
+PrivilegesRequired=lowest
+OutputDir=..\build
+OutputBaseFilename=ZeronControlSetup-{#AppVersion}
+SetupIconFile=..\res\app.ico
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+; Uygulama açıksa kurulum kapatılmasını ister
+AppMutex=ZeronControl.SingleInstance
+CloseApplications=yes
+VersionInfoVersion={#AppVersion}
+VersionInfoDescription={#AppName} Kurulum
+
+[Languages]
+Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+; işaretsiz bırakılırsa sadece Başlat menüsüne eklenir (Windows aramasında çıkar)
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+[Files]
+Source: "..\build\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\ui\*"; DestDir: "{app}\ui"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Rampage K87 Zeron klavye kontrol uygulaması"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Registry]
+; "Windows ile başlat" kaydını uygulama kendisi yazar; kaldırırken silinsin
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "ZeronControl"; Flags: uninsdeletevalue
+
+[Run]
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{cmd}"; Parameters: "/c taskkill /im {#AppExe} /f"; Flags: runhidden; RunOnceId: "KillApp"
