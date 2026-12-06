@@ -51,9 +51,9 @@ function hydrateIcons(root = document) {
 function fmtTime(ms) {
   if (!ms) return '—';
   const d = new Date(ms), now = new Date();
-  const time = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return `bugün ${time}`;
-  return `${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ${time}`;
+  const time = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return t('bugün {t}', { t: time });
+  return `${d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} ${time}`;
 }
 
 /* ================= köprü ================= */
@@ -62,11 +62,11 @@ const send = o => host && host.postMessage(JSON.stringify(o));
 
 /* ================= tuş tabloları ================= */
 const KEY_GROUPS = [
-  ['Değiştiriciler', [[0xA2, 'Sol Ctrl'], [0xA3, 'Sağ Ctrl'], [0xA0, 'Sol Shift'], [0xA1, 'Sağ Shift'], [0xA4, 'Alt'], [0xA5, 'AltGr'], [0x5B, 'Win']]],
-  ['Medya', [[0xB3, 'Oynat/Duraklat'], [0xB0, 'Sonraki parça'], [0xB1, 'Önceki parça'], [0xB2, 'Medya durdur'], [0xAD, 'Sessiz'], [0xAE, 'Ses -'], [0xAF, 'Ses +']]],
-  ['Ekstra F tuşları (klavyede yok, makro için ideal)', Array.from({ length: 12 }, (_, i) => [0x7C + i, 'F' + (13 + i)])],
-  ['Diğer', [[0x14, 'Caps Lock'], [0x2C, 'Print Screen'], [0x91, 'Scroll Lock'], [0x13, 'Pause'], [0x5D, 'Menü'], [0x2D, 'Insert'], [0x2E, 'Delete'], [0x24, 'Home'], [0x23, 'End'], [0x21, 'Page Up'], [0x22, 'Page Down'], [0x0D, 'Enter'], [0x1B, 'Esc'], [0x09, 'Tab'], [0x20, 'Boşluk'], [0x08, 'Backspace']]],
-  ['Yön tuşları', [[0x26, '↑ Yukarı'], [0x28, '↓ Aşağı'], [0x25, '← Sol'], [0x27, '→ Sağ']]],
+  [t('Değiştiriciler'), [[0xA2, t('Sol Ctrl')], [0xA3, t('Sağ Ctrl')], [0xA0, t('Sol Shift')], [0xA1, t('Sağ Shift')], [0xA4, 'Alt'], [0xA5, 'AltGr'], [0x5B, 'Win']]],
+  [t('Medya'), [[0xB3, t('Oynat/Duraklat')], [0xB0, t('Sonraki parça')], [0xB1, t('Önceki parça')], [0xB2, t('Medya durdur')], [0xAD, t('Sessiz')], [0xAE, t('Ses -')], [0xAF, t('Ses +')]]],
+  [t('Ekstra F tuşları (klavyede yok, makro için ideal)'), Array.from({ length: 12 }, (_, i) => [0x7C + i, 'F' + (13 + i)])],
+  [t('Diğer'), [[0x14, 'Caps Lock'], [0x2C, 'Print Screen'], [0x91, 'Scroll Lock'], [0x13, 'Pause'], [0x5D, t('Menü')], [0x2D, 'Insert'], [0x2E, 'Delete'], [0x24, 'Home'], [0x23, 'End'], [0x21, 'Page Up'], [0x22, 'Page Down'], [0x0D, 'Enter'], [0x1B, 'Esc'], [0x09, 'Tab'], [0x20, t('Boşluk')], [0x08, 'Backspace']]],
+  [t('Yön tuşları'), [[0x26, t('↑ Yukarı')], [0x28, t('↓ Aşağı')], [0x25, t('← Sol')], [0x27, t('→ Sağ')]]],
 ];
 const KEYNAMES = {};
 KEY_GROUPS.forEach(([, ks]) => ks.forEach(([v, n]) => (KEYNAMES[v] = n)));
@@ -75,18 +75,18 @@ for (let i = 0; i < 10; i++) KEYNAMES[48 + i] = String(i);
 for (let i = 1; i <= 12; i++) KEYNAMES[0x6f + i] = 'F' + i;
 const keyName = vk => KEYNAMES[vk] || 'VK ' + Number(vk).toString(16).toUpperCase();
 
-function comboParts(t) {
-  if (!t || !t.vk) return [];
+function comboParts(c) {
+  if (!c || !c.vk) return [];
   const p = [];
-  if (t.ctrl) p.push('Ctrl');
-  if (t.shift) p.push('Shift');
-  if (t.alt) p.push('Alt');
-  if (t.win) p.push('Win');
-  p.push(t.name || keyName(t.vk));
+  if (c.ctrl) p.push('Ctrl');
+  if (c.shift) p.push('Shift');
+  if (c.alt) p.push('Alt');
+  if (c.win) p.push('Win');
+  p.push(c.name || keyName(c.vk));
   return p;
 }
-const comboHtml = t => `<span class="combo">${comboParts(t).map(p => `<span class="kbd">${esc(p)}</span>`).join('<span class="plus">+</span>')}</span>`;
-const comboText = t => comboParts(t).join(' + ');
+const comboHtml = c => `<span class="combo">${comboParts(c).map(p => `<span class="kbd">${esc(p)}</span>`).join('<span class="plus">+</span>')}</span>`;
+const comboText = c => comboParts(c).join(' + ');
 const sameCombo = (a, b) => a && b && a.vk && a.vk === b.vk && !!a.ctrl === !!b.ctrl && !!a.shift === !!b.shift && !!a.alt === !!b.alt && !!a.win === !!b.win;
 
 /* ================= durum ================= */
@@ -123,7 +123,8 @@ function onMessage(m) {
       if (!S.selMacro && S.config.macros[0]) S.selMacro = S.config.macros[0].id;
       renderAll();
       requestLayout();
-      if (!m.hookOk) toast('Klavye kancası kurulamadı, makrolar çalışmayacak', 'warn');
+      if (S.startView) { go(S.startView); S.startView = null; }
+      if (!m.hookOk) toast(t('Klavye kancası kurulamadı, makrolar çalışmayacak'), 'warn');
       break;
     case 'config':
       S.config = normalize(m.config);
@@ -149,22 +150,22 @@ function onMessage(m) {
       }
       break;
     case 'recordStopped':
-      if (S.rec) { stopRecording(); toast('Kayıt 2 dakika sınırında otomatik durdu', 'warn'); }
+      if (S.rec) { stopRecording(); toast(t('Kayıt 2 dakika sınırında otomatik durdu'), 'warn'); }
       break;
     case 'macroFired':
       S.running.add(m.id);
-      S.activity.unshift({ name: m.name || 'Test', t: Date.now() });
+      S.activity.unshift({ name: m.name || t('Test'), t: Date.now() });
       S.activity = S.activity.slice(0, 6);
       renderActivity();
       if (S.view === 'macros') renderMacroList();
       if (!m.name) break;
-      if (document.hasFocus()) toast(`Makro çalıştı: ${m.name}`, '', 'zap');
+      if (document.hasFocus()) toast(t('Makro çalıştı: {n}', { n: m.name }), '', 'zap');
       break;
     case 'filePicked':
       if (S.ae && m.path) { S.ae.path = m.path; S.ae.args = ''; renderActionEditor(); }
       break;
     case 'actionFired':
-      S.activity.unshift({ name: m.name || 'Tuş eylemi', t: Date.now() });
+      S.activity.unshift({ name: m.name || t('Tuş eylemi'), t: Date.now() });
       S.activity = S.activity.slice(0, 6);
       renderActivity();
       break;
@@ -185,7 +186,7 @@ function onMessage(m) {
 function renderAll() {
   applyTheme();
   $('#engine-toggle').checked = S.config.settings.enabled;
-  $('#engine-sub').textContent = S.config.settings.enabled ? 'Etkin' : 'Duraklatıldı';
+  $('#engine-sub').textContent = S.config.settings.enabled ? t('Etkin') : t('Duraklatıldı');
   renderCounts();
   renderStatus();
   renderActivity();
@@ -208,7 +209,7 @@ function renderCounts() {
   $('#nav-macro-count').textContent = ms.length;
   $('#nav-remap-count').textContent = rs.length;
   $('#stat-macros').textContent = activeM;
-  $('#stat-macros-sub').textContent = ms.length > activeM ? `etkin makro · toplam ${ms.length}` : 'etkin makro';
+  $('#stat-macros-sub').textContent = ms.length > activeM ? t('etkin makro · toplam {n}', { n: ms.length }) : t('etkin makro');
   $('#stat-remaps').textContent = activeR;
 }
 
@@ -224,7 +225,7 @@ function go(view) {
 }
 
 /* ================= genel bakış ================= */
-const MODE_NAMES = { BT1: 'Bluetooth 1', BT2: 'Bluetooth 2', BT3: 'Bluetooth 3', '2.4G': '2.4 GHz kablosuz', none: 'Bağlı değil' };
+const MODE_NAMES = { BT1: 'Bluetooth 1', BT2: 'Bluetooth 2', BT3: 'Bluetooth 3', '2.4G': t('2.4 GHz kablosuz'), none: t('Bağlı değil') };
 
 function renderStatus() {
   const st = S.status;
@@ -237,13 +238,13 @@ function renderStatus() {
   $('#conn-mode').textContent = MODE_NAMES[mode] || mode;
   const badge = $('#conn-badge');
   badge.className = 'badge ' + (connected ? 'ok' : 'warn');
-  badge.innerHTML = connected ? '<span class="dot ok"></span>Bağlı' : 'Bağlantı yok';
+  badge.innerHTML = connected ? '<span class="dot ok"></span>' + t('Bağlı') : t('Bağlantı yok');
 
   let sub;
-  if (mode === '2.4G') sub = 'Klavye USB alıcısı (dongle) üzerinden bağlı';
-  else if (mode.startsWith('BT')) sub = `${(bt.find(b => b.connected) || {}).name || 'Bluetooth'} üzerinden bağlı`;
-  else if (dongle.present && !dongle.polled) sub = '2.4G algılama kapalı. Ayarlar\'dan açabilirsin.';
-  else sub = 'Klavye kapalı ya da uykuda olabilir. Bir tuşa bas veya kanal seç.';
+  if (mode === '2.4G') sub = t('Klavye USB alıcısı (dongle) üzerinden bağlı');
+  else if (mode.startsWith('BT')) sub = t('{n} üzerinden bağlı', { n: (bt.find(b => b.connected) || {}).name || 'Bluetooth' });
+  else if (dongle.present && !dongle.polled) sub = t("2.4G algılama kapalı. Ayarlar'dan açabilirsin.");
+  else sub = t('Klavye kapalı ya da uykuda olabilir. Bir tuşa bas veya kanal seç.');
   $('#conn-sub').textContent = sub;
 
   const slots = [
@@ -256,11 +257,11 @@ function renderStatus() {
     let avail, state;
     if (s.id === '2.4G') {
       avail = !!dongle.present;
-      state = active ? 'Bağlı' : dongle.present ? 'Alıcı takılı' : 'Alıcı takılı değil';
+      state = active ? t('Bağlı') : dongle.present ? t('Alıcı takılı') : t('Alıcı takılı değil');
     } else {
       const d = bt.find(b => b.slot === s.id);
       avail = !!d;
-      state = active ? 'Bağlı' : d ? 'Eşleşmiş' : 'Bu bilgisayarla eşleşmemiş';
+      state = active ? t('Bağlı') : d ? t('Eşleşmiş') : t('Bu bilgisayarla eşleşmemiş');
     }
     return `<div class="slot ${active ? 'active' : ''} ${avail ? 'available' : ''}">
       ${active ? '<span class="dot ok pulse live"></span>' : ''}
@@ -271,9 +272,9 @@ function renderStatus() {
   }).join('');
 
   const rows = [];
-  rows.push(['2.4G alıcı', dongle.present ? (dongle.linked === 1 ? 'Takılı · klavye bağlı' : dongle.linked === 0 ? 'Takılı · klavye bağlı değil' : 'Takılı') : 'Takılı değil']);
-  rows.push(['Bluetooth eşleşmeleri', bt.length ? bt.map(b => b.name).join(', ') : 'Yok']);
-  rows.push(['Son güncelleme', st.time ? new Date(st.time).toLocaleTimeString('tr-TR') : '—']);
+  rows.push([t('2.4G alıcı'), dongle.present ? (dongle.linked === 1 ? t('Takılı · klavye bağlı') : dongle.linked === 0 ? t('Takılı · klavye bağlı değil') : t('Takılı')) : t('Takılı değil')]);
+  rows.push([t('Bluetooth eşleşmeleri'), bt.length ? bt.map(b => b.name).join(', ') : t('Yok')]);
+  rows.push([t('Son güncelleme'), st.time ? new Date(st.time).toLocaleTimeString(LOCALE) : '—']);
   $('#conn-info').innerHTML = rows.map(([k, v]) => `<div class="info-row"><span class="k">${k}</span><span>${esc(v)}</span></div>`).join('');
 
   renderBattery();
@@ -318,8 +319,8 @@ function renderBattery() {
     $('#ring-value').textContent = '—';
     bar.style.strokeDashoffset = C;
     badge.className = 'badge';
-    badge.textContent = 'Bilinmiyor';
-    note.textContent = 'Pil bilgisi henüz yok. Klavyeyi bir kez Bluetooth ile bağladığında Windows pil seviyesini kaydeder.';
+    badge.textContent = t('Bilinmiyor');
+    note.textContent = t('Pil bilgisi henüz yok. Klavyeyi bir kez Bluetooth ile bağladığında Windows pil seviyesini kaydeder.');
     return;
   }
   $('#ring-value').innerHTML = `${v}<small>%</small>`;
@@ -327,16 +328,16 @@ function renderBattery() {
   bar.setAttribute('stroke', v <= 15 ? '#f87171' : v <= 30 ? '#fbbf24' : 'url(#ringGrad)');
 
   const map = {
-    charging: ['warn', ic('bolt', 'fill') + 'Şarj oluyor (tahmini)'],
-    full: ['ok', 'Dolu'],
-    discharging: ['', 'Pilden çalışıyor'],
-    unknown: ['', 'Şarj durumu bilinmiyor'],
+    charging: ['warn', ic('bolt', 'fill') + t('Şarj oluyor (tahmini)')],
+    full: ['ok', t('Dolu')],
+    discharging: ['', t('Pilden çalışıyor')],
+    unknown: ['', t('Şarj durumu bilinmiyor')],
   };
   badge.className = 'badge ' + map[cs][0];
   badge.innerHTML = map[cs][1];
 
-  if (st.batterySource === 'live') note.textContent = `Canlı · Bluetooth · ölçüm ${fmtTime(st.batteryTime)}`;
-  else note.textContent = `Son Bluetooth ölçümü: ${fmtTime(st.batteryTime)}.` + (st.mode === '2.4G' ? ' 2.4G modunda pil seviyesi okunamıyor.' : '');
+  if (st.batterySource === 'live') note.textContent = t('Canlı · Bluetooth · ölçüm {t}', { t: fmtTime(st.batteryTime) });
+  else note.textContent = t('Son Bluetooth ölçümü: {t}.', { t: fmtTime(st.batteryTime) }) + (st.mode === '2.4G' ? t(' 2.4G modunda pil seviyesi okunamıyor.') : '');
 }
 
 function renderMini() {
@@ -345,14 +346,14 @@ function renderMini() {
   const dot = $('#mini-dot');
   dot.className = 'dot ' + (mode !== 'none' ? 'ok' : 'warn');
   $('#mini-mode').textContent = MODE_NAMES[mode] || mode;
-  $('#mini-battery').textContent = st.battery >= 0 ? `Pil: %${st.battery}${st.batterySource === 'last' ? ' (son ölçüm)' : ''}` : 'Pil: —';
+  $('#mini-battery').textContent = st.battery >= 0 ? t('Pil: %{v}', { v: st.battery }) + (st.batterySource === 'last' ? t(' (son ölçüm)') : '') : t('Pil: —');
 }
 
 function renderActivity() {
   const el = $('#activity');
   el.innerHTML = S.activity.length
-    ? S.activity.map(a => `<li>${ic('zap')}<span>${esc(a.name)}</span><span class="time">${new Date(a.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span></li>`).join('')
-    : '<li class="muted small">Henüz makro çalıştırılmadı</li>';
+    ? S.activity.map(a => `<li>${ic('zap')}<span>${esc(a.name)}</span><span class="time">${new Date(a.t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span></li>`).join('')
+    : `<li class="muted small">${t('Henüz makro çalıştırılmadı')}</li>`;
 }
 
 /* ================= tuş seçici ================= */
@@ -363,10 +364,10 @@ function pickKey({ title, sub = '', list = true }) {
     const m = $('#modal');
     m.innerHTML = `<div class="modal-box">
       <h2>${esc(title)}</h2><div class="muted">${esc(sub)}</div>
-      <div class="listen">${ic('keyboard')}<div class="big">Bir tuşa veya kısayola bas</div><div class="muted small">Esc: iptal</div></div>
-      ${list ? `<div class="muted small" style="margin-bottom:12px">veya listeden seç</div>
+      <div class="listen">${ic('keyboard')}<div class="big">${t('Bir tuşa veya kısayola bas')}</div><div class="muted small">${t('Esc: iptal')}</div></div>
+      ${list ? `<div class="muted small" style="margin-bottom:12px">${t('veya listeden seç')}</div>
       <div class="key-groups">${KEY_GROUPS.map(([g, ks]) => `<div class="key-group"><h4>${esc(g)}</h4><div class="keys">${ks.map(([vk, n]) => `<span class="kbd" data-vk="${vk}" data-name="${esc(n)}">${esc(n)}</span>`).join('')}</div></div>`).join('')}</div>` : ''}
-      <div class="modal-foot"><button class="btn" data-act="cancel">İptal</button></div>
+      <div class="modal-foot"><button class="btn" data-act="cancel">${t('İptal')}</button></div>
     </div>`;
     m.classList.remove('hidden');
     m.onclick = e => {
@@ -394,11 +395,11 @@ function closeModal() {
   m.onclick = null;
 }
 
-function confirmBox(title, text, okLabel = 'Sil') {
+function confirmBox(title, text, okLabel = t('Sil')) {
   return new Promise(res => {
     const m = $('#modal');
     m.innerHTML = `<div class="modal-box"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>
-      <div class="modal-foot"><button class="btn" data-r="0">Vazgeç</button><button class="btn danger" data-r="1">${esc(okLabel)}</button></div></div>`;
+      <div class="modal-foot"><button class="btn" data-r="0">${t('Vazgeç')}</button><button class="btn danger" data-r="1">${esc(okLabel)}</button></div></div>`;
     m.classList.remove('hidden');
     m.onclick = e => {
       const b = e.target.closest('[data-r]');
@@ -408,11 +409,11 @@ function confirmBox(title, text, okLabel = 'Sil') {
 }
 
 function toast(text, kind = '', iconName) {
-  const t = document.createElement('div');
-  t.className = 'toast ' + kind;
-  t.innerHTML = ic(iconName || (kind === 'ok' ? 'check' : kind === 'warn' ? 'info' : 'zap')) + `<div>${esc(text)}</div>`;
-  $('#toasts').appendChild(t);
-  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, 2800);
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = ic(iconName || (kind === 'ok' ? 'check' : kind === 'warn' ? 'info' : 'zap')) + `<div>${esc(text)}</div>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 2800);
 }
 
 /* ================= klavye haritası ================= */
@@ -445,7 +446,7 @@ const KB_LAYOUT = (() => {
   'QWERTYUIOP'.split('').forEach((c, i) => add(0x10 + i, 0, 1.5 + i, y, 1, c, c.charCodeAt(0)));
   add(0x1a, 0, 11.5, y, 1, 'Ğ', 0xdb);
   add(0x1b, 0, 12.5, y, 1, 'Ü', 0xdd);
-  add(0x2b, 0, 13.5, y, 1.5, ',', 0xbc, { fnl: '☀ ışık' });
+  add(0x2b, 0, 13.5, y, 1.5, ',', 0xbc, { fnl: t('☀ ışık') });
   add(0x4f, 1, 15, y, 1, 'End', 0x23, { fnl: 'PS' });
   // 3. sıra
   y = 3.25;
@@ -457,30 +458,30 @@ const KB_LAYOUT = (() => {
   add(0x49, 1, 15, y, 1, 'PgUp', 0x21, { fnl: 'PB' });
   // 4. sıra
   y = 4.25;
-  add(0x2a, 0, 0, y, 1.25, 'Shift', 0xa0, { name: 'Sol Shift' });
+  add(0x2a, 0, 0, y, 1.25, 'Shift', 0xa0, { name: t('Sol Shift') });
   add(0x56, 0, 1.25, y, 1, '<', 0xe2);
   'ZXCVBNM'.split('').forEach((c, i) => add(0x2c + i, 0, 2.25 + i, y, 1, c, c.charCodeAt(0)));
   add(0x33, 0, 9.25, y, 1, 'Ö', 0xbf);
   add(0x34, 0, 10.25, y, 1, 'Ç', 0xdc);
   add(0x35, 0, 11.25, y, 1, '.', 0xbe);
-  add(0x36, 0, 12.25, y, 1.75, 'Shift', 0xa1, { name: 'Sağ Shift' });
-  add(0x48, 1, 14, y, 1, '↑', 0x26, { name: 'Yukarı ok', fnl: '☀+' });
+  add(0x36, 0, 12.25, y, 1.75, 'Shift', 0xa1, { name: t('Sağ Shift') });
+  add(0x48, 1, 14, y, 1, '↑', 0x26, { name: t('Yukarı ok'), fnl: '☀+' });
   add(0x51, 1, 15, y, 1, 'PgDn', 0x22, { fnl: 'INS' });
   // 5. sıra (AltGr yok)
   y = 5.25;
-  add(0x1d, 0, 0, y, 1.25, 'Ctrl', 0xa2, { name: 'Sol Ctrl' });
+  add(0x1d, 0, 0, y, 1.25, 'Ctrl', 0xa2, { name: t('Sol Ctrl') });
   add(0x5b, 1, 1.25, y, 1.25, 'Win', 0x5b, { fnl: '🔒' });
   add(0x38, 0, 2.5, y, 1.25, 'Alt', 0xa4);
-  add(0x39, 0, 3.75, y, 6.25, 'RAMPAGE', 0x20, { name: 'Boşluk', space: true });
+  add(0x39, 0, 3.75, y, 6.25, 'RAMPAGE', 0x20, { name: t('Boşluk'), space: true });
   add(0, 0, 10, y, 1, 'Fn', 0, { fn: true });
-  add(0x1d, 1, 11, y, 1.25, 'Ctrl', 0xa3, { name: 'Sağ Ctrl' });
-  add(0x4b, 1, 13, y, 1, '←', 0x25, { name: 'Sol ok' });
-  add(0x50, 1, 14, y, 1, '↓', 0x28, { name: 'Aşağı ok', fnl: '☀−' });
-  add(0x4d, 1, 15, y, 1, '→', 0x27, { name: 'Sağ ok' });
+  add(0x1d, 1, 11, y, 1.25, 'Ctrl', 0xa3, { name: t('Sağ Ctrl') });
+  add(0x4b, 1, 13, y, 1, '←', 0x25, { name: t('Sol ok') });
+  add(0x50, 1, 14, y, 1, '↓', 0x28, { name: t('Aşağı ok'), fnl: '☀−' });
+  add(0x4d, 1, 15, y, 1, '→', 0x27, { name: t('Sağ ok') });
   return keys;
 })();
 // Döner düğme: çevirince/basınca bilgisayara medya tuşu gelir (canlı göstergede doğrulanabilir)
-const KNOB_KEYS = [[0xaf, 'Ses +', 'Sağa çevir'], [0xae, 'Ses -', 'Sola çevir'], [0xad, 'Sessiz', 'Bas']];
+const KNOB_KEYS = [[0xaf, t('Ses +'), t('Sağa çevir')], [0xae, t('Ses -'), t('Sola çevir')], [0xad, t('Sessiz'), t('Bas')]];
 const MODIFIER_VKS = new Set([0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5, 0x5b, 0x5c]);
 const kbKey = id => KB_LAYOUT.find(k => k.id === id);
 const kbName = k => k.name || k.label || k.fb;
@@ -529,10 +530,10 @@ function keySub(vk) {
   const { macros, remap } = keyAssignments(vk);
   const on = macros.filter(m => m.enabled !== false);
   const remapOn = remap && remap.enabled !== false;
-  if (on.length && remapOn) return 'makro + atama';
-  if (on.length) return on.length > 1 ? `${on.length} makro` : on[0].name || 'Makro';
+  if (on.length && remapOn) return t('makro + atama');
+  if (on.length) return on.length > 1 ? t('{n} makro', { n: on.length }) : on[0].name || t('Makro');
   if (remapOn) return actionShort(remap);
-  if (macros.length) return 'kapalı';
+  if (macros.length) return t('kapalı');
   return '';
 }
 
@@ -547,12 +548,12 @@ function renderKeyboard() {
     if (S.pressed.has(k.id)) cls.push('pressed');
     if (k.w <= 1.25 && (k.label || '').length > 3) cls.push('small');
     let sub = '', tip = kbName(k);
-    if (k.fn) tip = 'Fn klavyenin içinde işlenir, bilgisayar göremez';
+    if (k.fn) tip = t('Fn klavyenin içinde işlenir, bilgisayar göremez');
     else {
       sub = keySub(k.vk);
-      keyAssignments(k.vk).macros.forEach(m => (tip += `\nMakro: ${m.name} (${comboText(m.trigger)})`));
+      keyAssignments(k.vk).macros.forEach(m => (tip += '\n' + t('Makro: {n} ({c})', { n: m.name, c: comboText(m.trigger) })));
       const ra = keyAssignments(k.vk).remap;
-      if (ra) tip += `\nEylem: ${actionSummary(ra)}`;
+      if (ra) tip += '\n' + t('Eylem: {s}', { s: actionSummary(ra) });
       if (k.fnl) tip += `\nFn + ${kbName(k)}: ${k.fnl}`;
     }
     return `<button class="${cls.join(' ')}" data-key="${k.id}" style="--x:${k.x};--y:${k.y};--w:${k.w};--h:${k.h}" title="${esc(tip)}">
@@ -567,14 +568,14 @@ function renderKeyboard() {
   const sx = 16.3;
   const modeChip = (id, l) => `<span class="${mode === id ? 'on' : ''}">${l}</span>`;
   const side = `
-    <button class="${knobCls.join(' ')}" data-key="knob" style="--x:${sx + 0.1};--y:-0.05;--w:1.1;--h:1.1" title="Döner düğme"></button>
+    <button class="${knobCls.join(' ')}" data-key="knob" style="--x:${sx + 0.1};--y:-0.05;--w:1.1;--h:1.1" title="${t('Döner düğme')}"></button>
     <div class="screen" style="--x:${sx};--y:1.25;--w:1.3;--h:2.9">
       <div class="lcd-leds"><span><i class="${S.caps ? 'lit' : ''}"></i>Caps</span><span><i></i>Scroll</span></div>
       <div class="lcd-big">${st.battery >= 0 ? st.battery : '--'}<small>%</small></div>
       <div class="lcd-modes">${modeChip('2.4G', '2.4G')}${modeChip('BT1', 'BT1')}${modeChip('BT2', 'BT2')}</div>
     </div>
-    <div class="hw-switch" style="--x:${sx + 0.15};--y:4.35;--w:1;--h:0.75" title="Açma/kapama anahtarı"><span></span><em>ON · OFF</em></div>
-    <div class="hw-switch" style="--x:${sx + 0.15};--y:5.35;--w:1;--h:0.75" title="Mod anahtarı"><span></span><em>BT1 · BT2 · 2.4G</em></div>`;
+    <div class="hw-switch" style="--x:${sx + 0.15};--y:4.35;--w:1;--h:0.75" title="${t('Açma/kapama anahtarı')}"><span></span><em>ON · OFF</em></div>
+    <div class="hw-switch" style="--x:${sx + 0.15};--y:5.35;--w:1;--h:0.75" title="${t('Mod anahtarı')}"><span></span><em>BT1 · BT2 · 2.4G</em></div>`;
   kb.innerHTML = keysHtml + side;
 }
 
@@ -583,25 +584,25 @@ function assignmentBlock(vk, name) {
   const isMod = MODIFIER_VKS.has(vk);
   const macroItems = macros.length
     ? macros.map(m => `<div class="kd-item">${comboHtml(m.trigger)}<span class="grow">${esc(m.name)}</span>
-        ${m.enabled === false ? '<span class="badge">Kapalı</span>' : ''}
-        <button class="btn" data-open="${m.id}">Düzenle</button></div>`).join('')
-    : '<div class="muted small">Atanmış makro yok.</div>';
+        ${m.enabled === false ? `<span class="badge">${t('Kapalı')}</span>` : ''}
+        <button class="btn" data-open="${m.id}">${t('Düzenle')}</button></div>`).join('')
+    : `<div class="muted small">${t('Atanmış makro yok.')}</div>`;
   const remapItem = remap
     ? `<div class="kd-item"><span class="act-ic">${ic(actionIcon(remap))}</span><span class="grow">${esc(actionSummary(remap))}</span>
-        ${remap.enabled === false ? '<span class="badge">Kapalı</span>' : ''}
-        <button class="btn" data-act="kb-remap" data-vk="${vk}" data-name="${esc(name)}">Düzenle</button>
-        <button class="btn ghost icon" data-act="rm-remap" data-vk="${vk}" title="Atamayı kaldır">${ic('trash')}</button></div>`
-    : '<div class="muted small">Kendi görevini yapıyor.</div>';
+        ${remap.enabled === false ? `<span class="badge">${t('Kapalı')}</span>` : ''}
+        <button class="btn" data-act="kb-remap" data-vk="${vk}" data-name="${esc(name)}">${t('Düzenle')}</button>
+        <button class="btn ghost icon" data-act="rm-remap" data-vk="${vk}" title="${t('Atamayı kaldır')}">${ic('trash')}</button></div>`
+    : `<div class="muted small">${t('Kendi görevini yapıyor.')}</div>`;
   const both = macros.some(m => m.enabled !== false) && remap && remap.enabled !== false;
-  return `${both ? `<div class="notice warn" style="margin:12px 0 0">${ic('info')}<div>Bu tuşta atama var. Atama makrodan önce çalıştığı için makrolar tetiklenmez.</div></div>` : ''}
+  return `${both ? `<div class="notice warn" style="margin:12px 0 0">${ic('info')}<div>${t('Bu tuşta atama var. Atama makrodan önce çalıştığı için makrolar tetiklenmez.')}</div></div>` : ''}
     <div class="kd-cols">
-      <div class="kd-section"><h4>Makrolar</h4>${macroItems}</div>
-      <div class="kd-section"><h4>Tuş eylemi</h4>${remapItem}</div>
+      <div class="kd-section"><h4>${t('Makrolar')}</h4>${macroItems}</div>
+      <div class="kd-section"><h4>${t('Tuş eylemi')}</h4>${remapItem}</div>
     </div>
     <div class="kd-actions">
-      ${isMod ? '<span class="muted small">Değiştirici tuşlar (Ctrl, Shift, Alt, Win) makro kısayolu olamaz, ama başka bir tuşa dönüştürülebilir.</span>'
-              : `<button class="btn primary" data-act="kb-macro" data-vk="${vk}" data-name="${esc(name)}">${ic('plus')}Makro ata</button>`}
-      <button class="btn" data-act="kb-remap" data-vk="${vk}" data-name="${esc(name)}">${ic('swap')}${remap ? 'Eylemi değiştir' : 'Eylem ata'}</button>
+      ${isMod ? `<span class="muted small">${t('Değiştirici tuşlar (Ctrl, Shift, Alt, Win) makro kısayolu olamaz, ama başka bir tuşa dönüştürülebilir.')}</span>`
+              : `<button class="btn primary" data-act="kb-macro" data-vk="${vk}" data-name="${esc(name)}">${ic('plus')}${t('Makro ata')}</button>`}
+      <button class="btn" data-act="kb-remap" data-vk="${vk}" data-name="${esc(name)}">${ic('swap')}${remap ? t('Eylemi değiştir') : t('Eylem ata')}</button>
     </div>`;
 }
 
@@ -610,20 +611,20 @@ function renderKeyDetail() {
   if (!el || !S.config) return;
   if (S.kbSel === 'knob') {
     el.innerHTML = `<div class="kd"><div class="kd-cap knob-cap ${vkClasses(KNOB_KEYS.map(x => x[0])).join(' ')}"></div><div class="kd-main">
-      <div class="kd-title">Döner düğme</div>
-      <div class="muted small">Düğme bilgisayara medya tuşu olarak gelir. Bu sayfa açıkken çevir: düğme haritada yanarsa aşağıdaki tuşları gönderiyor demektir.</div>
+      <div class="kd-title">${t('Döner düğme')}</div>
+      <div class="muted small">${t('Düğme bilgisayara medya tuşu olarak gelir. Bu sayfa açıkken çevir: düğme haritada yanarsa aşağıdaki tuşları gönderiyor demektir.')}</div>
       ${KNOB_KEYS.map(([vk, n, how]) => `<div class="kd-knob-row"><div class="kd-knob-head"><span class="kbd">${esc(n)}</span><span class="muted small">${how}</span></div>${assignmentBlock(vk, n)}</div>`).join('')}
     </div></div>`;
     return;
   }
   const k = S.kbSel && kbKey(S.kbSel);
   if (!k) {
-    el.innerHTML = `<div class="empty" style="padding:22px">${ic('keyboard')}<h3>Bir tuş seç</h3><p style="margin:0">Haritadaki bir tuşa ya da döner düğmeye tıkla: makro ya da başka bir tuşun görevini atayabilirsin.</p></div>`;
+    el.innerHTML = `<div class="empty" style="padding:22px">${ic('keyboard')}<h3>${t('Bir tuş seç')}</h3><p style="margin:0">${t('Haritadaki bir tuşa ya da döner düğmeye tıkla: makro ya da başka bir tuşun görevini atayabilirsin.')}</p></div>`;
     return;
   }
   if (k.fn) {
-    el.innerHTML = `<div class="kd"><div class="kd-cap">Fn</div><div class="kd-main"><div class="kd-title">Fn tuşu</div>
-      <p class="muted">Fn klavyenin kendi içinde işlenir ve bilgisayara sinyal göndermez, bu yüzden ona makro ya da atama verilemez. Fn kombinasyonları (Fn+1/2/3 kanal, Fn+, ışık, Fn+Win kilidi, Fn+Tab Win/Mac) klavyede çalışmaya devam eder.</p></div></div>`;
+    el.innerHTML = `<div class="kd"><div class="kd-cap">Fn</div><div class="kd-main"><div class="kd-title">${t('Fn tuşu')}</div>
+      <p class="muted">${t('Fn klavyenin kendi içinde işlenir ve bilgisayara sinyal göndermez, bu yüzden ona makro ya da atama verilemez. Fn kombinasyonları (Fn+1/2/3 kanal, Fn+, ışık, Fn+Win kilidi, Fn+Tab Win/Mac) klavyede çalışmaya devam eder.')}</p></div></div>`;
     return;
   }
   const name = kbName(k);
@@ -631,7 +632,7 @@ function renderKeyDetail() {
     <div class="kd-cap ${keyClasses(k).join(' ')}">${esc(k.space ? '␣' : k.label)}</div>
     <div class="kd-main">
       <div class="kd-title">${esc(name)}</div>
-      <div class="muted small">VK 0x${k.vk.toString(16).toUpperCase().padStart(2, '0')} · tarama kodu ${k.ext ? 'E0 ' : ''}${k.sc.toString(16).toUpperCase().padStart(2, '0')}${k.fnl ? ` · Fn ile: ${esc(k.fnl)}` : ''}</div>
+      <div class="muted small">VK 0x${k.vk.toString(16).toUpperCase().padStart(2, '0')} · ${t('tarama kodu')} ${k.ext ? 'E0 ' : ''}${k.sc.toString(16).toUpperCase().padStart(2, '0')}${k.fnl ? ' · ' + esc(t('Fn ile: {s}', { s: k.fnl })) : ''}</div>
       ${assignmentBlock(k.vk, name)}
     </div>
   </div>`;
@@ -644,7 +645,7 @@ async function onKeyDetailClick(e) {
   if (!b) return;
   const vk = +b.dataset.vk, name = b.dataset.name || keyName(vk);
   if (b.dataset.act === 'kb-macro') {
-    newMacro({ vk, name, ctrl: false, shift: false, alt: false, win: false }, `${name} makrosu`);
+    newMacro({ vk, name, ctrl: false, shift: false, alt: false, win: false }, t('{n} makrosu', { n: name }));
     return;
   }
   if (b.dataset.act === 'kb-remap') {
@@ -702,15 +703,15 @@ function renderMacroList() {
   const list = $('#macro-list');
   const ms = S.config.macros;
   if (!ms.length) {
-    list.innerHTML = `<div class="empty">${ic('zap')}<h3>Makro yok</h3><p>Sağ üstten ilk makronu oluştur.</p></div>`;
+    list.innerHTML = `<div class="empty">${ic('zap')}<h3>${t('Makro yok')}</h3><p>${t('Sağ üstten ilk makronu oluştur.')}</p></div>`;
     return;
   }
   list.innerHTML = ms.map(m => `
     <button class="list-item ${m.id === S.selMacro ? 'sel' : ''} ${m.enabled === false ? 'off' : ''}" data-id="${m.id}">
       <div class="li-icon">${ic('zap')}</div>
       <div class="li-main">
-        <div class="li-name">${esc(m.name || 'Adsız makro')}</div>
-        <div class="li-sub">${m.trigger && m.trigger.vk ? esc(comboText(m.trigger)) : 'Kısayol atanmadı'} · ${m.steps.length} adım</div>
+        <div class="li-name">${esc(m.name || t('Adsız makro'))}</div>
+        <div class="li-sub">${m.trigger && m.trigger.vk ? esc(comboText(m.trigger)) : t('Kısayol atanmadı')} · ${t('{n} adım', { n: m.steps.length })}</div>
       </div>
       ${S.running.has(m.id) ? '<span class="dot ok pulse"></span>' : ''}
     </button>`).join('');
@@ -720,64 +721,64 @@ function renderEditor() {
   const ed = $('#macro-editor');
   const m = curMacro();
   if (!m) {
-    ed.innerHTML = `<div class="empty">${ic('zap')}<h3>Makro seç</h3><p>Soldan bir makro seç veya yeni bir tane oluştur.</p>
-      <button class="btn primary" data-act="new">${ic('plus')}Yeni makro</button></div>`;
+    ed.innerHTML = `<div class="empty">${ic('zap')}<h3>${t('Makro seç')}</h3><p>${t('Soldan bir makro seç veya yeni bir tane oluştur.')}</p>
+      <button class="btn primary" data-act="new">${ic('plus')}${t('Yeni makro')}</button></div>`;
     return;
   }
   const dup = m.trigger && m.trigger.vk && S.config.macros.find(o => o !== m && o.enabled !== false && sameCombo(o.trigger, m.trigger));
-  const modes = [['once', 'Bir kez'], ['repeat', 'Tekrarla'], ['toggle', 'Aç / kapat döngü']];
+  const modes = [['once', t('Bir kez')], ['repeat', t('Tekrarla')], ['toggle', t('Aç / kapat döngü')]];
   ed.innerHTML = `<div class="editor">
-    <input class="name-input" id="m-name" value="${esc(m.name)}" placeholder="Makro adı" spellcheck="false" maxlength="60">
+    <input class="name-input" id="m-name" value="${esc(m.name)}" placeholder="${t('Makro adı')}" spellcheck="false" maxlength="60">
     <div>
       <div class="field-row">
-        <div class="field-label">Kısayol</div>
+        <div class="field-label">${t('Kısayol')}</div>
         <div class="field-body">
           <div class="trigger-box">
-            ${m.trigger && m.trigger.vk ? comboHtml(m.trigger) : '<span class="muted">Atanmadı</span>'}
-            <button class="btn" data-act="trigger">${ic('keyboard')}${m.trigger && m.trigger.vk ? 'Değiştir' : 'Kısayol ata'}</button>
+            ${m.trigger && m.trigger.vk ? comboHtml(m.trigger) : `<span class="muted">${t('Atanmadı')}</span>`}
+            <button class="btn" data-act="trigger">${ic('keyboard')}${m.trigger && m.trigger.vk ? t('Değiştir') : t('Kısayol ata')}</button>
           </div>
-          ${dup ? `<span class="badge warn">"${esc(dup.name)}" ile aynı kısayol</span>` : ''}
+          ${dup ? `<span class="badge warn">${esc(t('"{n}" ile aynı kısayol', { n: dup.name }))}</span>` : ''}
         </div>
       </div>
       <div class="field-row">
-        <div class="field-label">Çalışma şekli</div>
+        <div class="field-label">${t('Çalışma şekli')}</div>
         <div class="field-body">
           <div class="segmented">${modes.map(([k, l]) => `<button data-mode="${k}" class="${m.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-          ${m.mode === 'repeat' ? `<input class="input repeat-input" id="m-repeat" type="number" min="1" max="9999" value="${m.repeat || 1}"><span class="muted">kez</span>` : ''}
-          ${m.mode === 'toggle' ? '<span class="muted small">Kısayola bas: başlar · tekrar bas: durur</span>' : ''}
+          ${m.mode === 'repeat' ? `<input class="input repeat-input" id="m-repeat" type="number" min="1" max="9999" value="${m.repeat || 1}"><span class="muted">${t('kez')}</span>` : ''}
+          ${m.mode === 'toggle' ? `<span class="muted small">${t('Kısayola bas: başlar · tekrar bas: durur')}</span>` : ''}
         </div>
       </div>
       <div class="field-row">
-        <div class="field-label">Durum</div>
+        <div class="field-label">${t('Durum')}</div>
         <div class="field-body">
           <label class="switch"><input type="checkbox" id="m-enabled" ${m.enabled !== false ? 'checked' : ''}><span></span></label>
-          <span class="muted">${m.enabled !== false ? 'Etkin' : 'Devre dışı'}</span>
+          <span class="muted">${m.enabled !== false ? t('Etkin') : t('Devre dışı')}</span>
         </div>
       </div>
     </div>
 
     <div class="card" style="padding:16px">
       <div class="steps-head">
-        <h3>Adımlar <span class="muted small">(${m.steps.length})</span></h3>
+        <h3>${t('Adımlar')} <span class="muted small">(${m.steps.length})</span></h3>
         <div class="steps-actions">
-          <button class="btn rec" data-act="record" ${S.rec ? 'disabled' : ''}>${ic('record', 'fill')}Kaydet</button>
-          <button class="btn" data-act="add-key">${ic('key')}Tuş</button>
-          <button class="btn" data-act="add-text">${ic('text')}Metin</button>
-          <button class="btn" data-act="add-delay">${ic('clock')}Bekleme</button>
+          <button class="btn rec" data-act="record" ${S.rec ? 'disabled' : ''}>${ic('record', 'fill')}${t('Kaydet')}</button>
+          <button class="btn" data-act="add-key">${ic('key')}${t('Tuş')}</button>
+          <button class="btn" data-act="add-text">${ic('text')}${t('Metin')}</button>
+          <button class="btn" data-act="add-delay">${ic('clock')}${t('Bekleme')}</button>
         </div>
       </div>
       ${S.rec ? recorderHtml() : ''}
       <div class="steps">${m.steps.length
         ? m.steps.map((s, i, a) => stepHtml(s, i, a.length)).join('')
-        : S.rec ? '' : `<div class="empty" style="padding:22px">${ic('keyboard')}<p style="margin:0"><b>Kaydet</b>'e basıp tuşlara basarak ya da yukarıdaki düğmelerle adım ekle.</p></div>`}
+        : S.rec ? '' : `<div class="empty" style="padding:22px">${ic('keyboard')}<p style="margin:0">${t("<b>Kaydet</b>'e basıp tuşlara basarak ya da yukarıdaki düğmelerle adım ekle.")}</p></div>`}
       </div>
     </div>
 
     <div class="editor-foot">
-      <button class="btn primary" data-act="test" ${m.steps.length ? '' : 'disabled'}>${ic('play', 'fill')}Test et</button>
-      <button class="btn danger" data-act="delete">${ic('trash')}Sil</button>
+      <button class="btn primary" data-act="test" ${m.steps.length ? '' : 'disabled'}>${ic('play', 'fill')}${t('Test et')}</button>
+      <button class="btn danger" data-act="delete">${ic('trash')}${t('Sil')}</button>
       <span class="spacer"></span>
-      <span class="saved" id="saved">${ic('check')}Kaydedildi</span>
+      <span class="saved" id="saved">${ic('check')}${t('Kaydedildi')}</span>
     </div>
   </div>`;
 }
@@ -786,16 +787,16 @@ function stepHtml(s, i, n) {
   let type, body;
   if (s.t === 'key') {
     type = 'key';
-    body = `<span class="kbd click" data-act="step-key" data-i="${i}" title="Değiştirmek için tıkla">${esc(s.name || keyName(s.vk))}</span>
+    body = `<span class="kbd click" data-act="step-key" data-i="${i}" title="${t('Değiştirmek için tıkla')}">${esc(s.name || keyName(s.vk))}</span>
       <select class="input" data-field="a" data-i="${i}">
-        ${[['press', 'Bas ve bırak'], ['down', 'Basılı tut'], ['up', 'Bırak']].map(([k, l]) => `<option value="${k}" ${s.a === k ? 'selected' : ''}>${l}</option>`).join('')}
+        ${[['press', t('Bas ve bırak')], ['down', t('Basılı tut')], ['up', t('Bırak')]].map(([k, l]) => `<option value="${k}" ${s.a === k ? 'selected' : ''}>${l}</option>`).join('')}
       </select>`;
   } else if (s.t === 'text') {
     type = 'text';
-    body = `<input class="input grow" data-field="s" data-i="${i}" value="${esc(s.s)}" placeholder="Yazılacak metin" spellcheck="false">`;
+    body = `<input class="input grow" data-field="s" data-i="${i}" value="${esc(s.s)}" placeholder="${t('Yazılacak metin')}" spellcheck="false">`;
   } else {
     type = 'delay';
-    body = `<span class="muted">Bekle</span><input class="input ms" type="number" min="0" max="600000" step="10" data-field="ms" data-i="${i}" value="${s.ms}"><span class="muted">ms</span>`;
+    body = `<span class="muted">${t('Bekle')}</span><input class="input ms" type="number" min="0" max="600000" step="10" data-field="ms" data-i="${i}" value="${s.ms}"><span class="muted">ms</span>`;
   }
   const icon = { key: 'key', text: 'text', delay: 'clock' }[type];
   return `<div class="step">
@@ -803,16 +804,16 @@ function stepHtml(s, i, n) {
     <div class="step-type st-${type}">${ic(icon)}</div>
     <div class="step-body">${body}</div>
     <div class="step-tools">
-      <button class="btn ghost icon" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} title="Yukarı">${ic('up')}</button>
-      <button class="btn ghost icon" data-act="down" data-i="${i}" ${i === n - 1 ? 'disabled' : ''} title="Aşağı">${ic('down')}</button>
-      <button class="btn ghost icon" data-act="del-step" data-i="${i}" title="Sil">${ic('x')}</button>
+      <button class="btn ghost icon" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} title="${t('Yukarı')}">${ic('up')}</button>
+      <button class="btn ghost icon" data-act="down" data-i="${i}" ${i === n - 1 ? 'disabled' : ''} title="${t('Aşağı')}">${ic('down')}</button>
+      <button class="btn ghost icon" data-act="del-step" data-i="${i}" title="${t('Sil')}">${ic('x')}</button>
     </div>
   </div>`;
 }
 
 function newMacro(trigger = null, name = null) {
   if (trigger && !trigger.vk) trigger = null;
-  const m = { id: uid('m'), name: name || `Makro ${S.config.macros.length + 1}`, enabled: true, trigger, mode: 'once', repeat: 1, steps: [] };
+  const m = { id: uid('m'), name: name || t('Makro {n}', { n: S.config.macros.length + 1 }), enabled: true, trigger, mode: 'once', repeat: 1, steps: [] };
   S.config.macros.push(m);
   S.selMacro = m.id;
   save();
@@ -826,15 +827,15 @@ function newMacro(trigger = null, name = null) {
 function recorderHtml() {
   return `<div class="recorder">
     <span class="rec-dot"></span>
-    <div style="flex:none"><b>Kaydediliyor</b><div class="muted small">Tuşlara bas. Klavye şu an sadece kayda yazıyor.</div></div>
+    <div style="flex:none"><b>${t('Kaydediliyor')}</b><div class="muted small">${t('Tuşlara bas. Klavye şu an sadece kayda yazıyor.')}</div></div>
     <div class="rec-keys" id="rec-keys">${recKeysHtml()}</div>
-    <label class="muted small" style="display:flex;gap:6px;align-items:center;flex:none"><input type="checkbox" id="rec-delays" ${S.rec.delays ? 'checked' : ''}>Gecikmeler</label>
-    <button class="btn danger" data-act="rec-stop">${ic('stop')}Durdur</button>
+    <label class="muted small" style="display:flex;gap:6px;align-items:center;flex:none"><input type="checkbox" id="rec-delays" ${S.rec.delays ? 'checked' : ''}>${t('Gecikmeler')}</label>
+    <button class="btn danger" data-act="rec-stop">${ic('stop')}${t('Durdur')}</button>
   </div>`;
 }
 function recKeysHtml() {
   const ev = S.rec.events.filter(e => e.down).slice(-12);
-  return ev.length ? ev.map(e => `<span class="kbd">${esc(e.name)}</span>`).join('') : '<span class="muted small">Tuş bekleniyor…</span>';
+  return ev.length ? ev.map(e => `<span class="kbd">${esc(e.name)}</span>`).join('') : `<span class="muted small">${t('Tuş bekleniyor…')}</span>`;
 }
 function startRecording() {
   if (!curMacro()) return;
@@ -851,7 +852,7 @@ function stopRecording() {
   if (m && steps.length) {
     m.steps.push(...steps);
     save();
-    toast(`${steps.length} adım eklendi`, 'ok');
+    toast(t('{n} adım eklendi', { n: steps.length }), 'ok');
   }
   renderMacros();
 }
@@ -886,13 +887,13 @@ async function testMacro() {
   if (!m || !m.steps.length) return;
   const btn = $('[data-act=test]');
   btn.disabled = true;
-  toast('Test birazdan başlıyor. Not Defteri gibi bir metin alanına tıkla.', '', 'play');
+  toast(t('Test birazdan başlıyor. Not Defteri gibi bir metin alanına tıkla.'), '', 'play');
   for (let i = 5; i > 0; i--) {
     btn.innerHTML = `${ic('clock')}${i}…`;
     await sleep(1000);
   }
   send({ cmd: 'playMacro', macro: m });
-  btn.innerHTML = `${ic('play', 'fill')}Test et`;
+  btn.innerHTML = `${ic('play', 'fill')}${t('Test et')}`;
   btn.disabled = false;
 }
 
@@ -910,16 +911,16 @@ async function onEditorClick(e) {
   switch (act) {
     case 'new': newMacro(); break;
     case 'trigger': {
-      const r = await pickKey({ title: 'Makro kısayolu', sub: 'Ctrl, Shift, Alt veya Win ile birlikte de basabilirsin. Kullanmadığın bir tuş (ör. F13–F24, Pause, Scroll Lock) en iyisidir.' });
+      const r = await pickKey({ title: t('Makro kısayolu'), sub: t('Ctrl, Shift, Alt veya Win ile birlikte de basabilirsin. Kullanmadığın bir tuş (ör. F13–F24, Pause, Scroll Lock) en iyisidir.') });
       if (r) { m.trigger = { vk: r.vk, name: r.name, ctrl: !!r.ctrl, shift: !!r.shift, alt: !!r.alt, win: !!r.win }; save(); renderMacros(); }
       break;
     }
     case 'record': startRecording(); break;
     case 'rec-stop': stopRecording(); break;
     case 'add-key': {
-      const r = await pickKey({ title: 'Adım için tuş', sub: 'Ctrl+C gibi bir kısayola basarsan gerekli adımlar otomatik eklenir.' });
+      const r = await pickKey({ title: t('Adım için tuş'), sub: t('Ctrl+C gibi bir kısayola basarsan gerekli adımlar otomatik eklenir.') });
       if (!r) break;
-      const mods = [[r.ctrl, 0xA2, 'Sol Ctrl'], [r.shift, 0xA0, 'Sol Shift'], [r.alt, 0xA4, 'Alt'], [r.win, 0x5B, 'Win']].filter(x => x[0]);
+      const mods = [[r.ctrl, 0xA2, t('Sol Ctrl')], [r.shift, 0xA0, t('Sol Shift')], [r.alt, 0xA4, 'Alt'], [r.win, 0x5B, 'Win']].filter(x => x[0]);
       mods.forEach(([, vk, name]) => m.steps.push({ t: 'key', vk, name, a: 'down' }));
       m.steps.push({ t: 'key', vk: r.vk, name: r.name, a: 'press' });
       mods.reverse().forEach(([, vk, name]) => m.steps.push({ t: 'key', vk, name, a: 'up' }));
@@ -937,7 +938,7 @@ async function onEditorClick(e) {
     }
     case 'add-delay': m.steps.push({ t: 'delay', ms: 100 }); save(); renderMacros(); break;
     case 'step-key': {
-      const r = await pickKey({ title: 'Tuşu değiştir', sub: 'Sadece tuş alınır, Ctrl/Shift yok sayılır.' });
+      const r = await pickKey({ title: t('Tuşu değiştir'), sub: t('Sadece tuş alınır, Ctrl/Shift yok sayılır.') });
       if (r) { Object.assign(m.steps[i], { vk: r.vk, name: r.name }); save(); renderEditor(); }
       break;
     }
@@ -947,7 +948,7 @@ async function onEditorClick(e) {
     case 'test': testMacro(); break;
     case 'delete': {
       const used = S.config.remaps.filter(r => actType(r) === 'macro' && r.macroId === m.id).length;
-      if (!(await confirmBox('Makroyu sil', `"${m.name}" kalıcı olarak silinecek.` + (used ? ` Bu makroyu çalıştıran ${used} tuş eylemi de çalışmaz hale gelir.` : '')))) break;
+      if (!(await confirmBox(t('Makroyu sil'), t('"{n}" kalıcı olarak silinecek.', { n: m.name }) + (used ? t(' Bu makroyu çalıştıran {n} tuş eylemi de çalışmaz hale gelir.', { n: used }) : '')))) break;
       const idx = S.config.macros.indexOf(m);
       S.config.macros.splice(idx, 1);
       const next = S.config.macros[Math.min(idx, S.config.macros.length - 1)];
@@ -962,28 +963,28 @@ async function onEditorClick(e) {
 function onEditorInput(e) {
   const m = curMacro();
   if (!m) return;
-  const t = e.target;
-  if (t.id === 'm-name') { m.name = t.value; save(); renderMacroList(); return; }
-  if (t.id === 'm-repeat') { m.repeat = Math.max(1, Math.min(9999, parseInt(t.value, 10) || 1)); save(); return; }
-  if (t.id === 'rec-delays' && S.rec) { S.rec.delays = t.checked; return; }
-  if (t.id === 'm-enabled') { m.enabled = t.checked; save(); renderMacros(); return; }
-  const f = t.dataset.field;
+  const el = e.target;
+  if (el.id === 'm-name') { m.name = el.value; save(); renderMacroList(); return; }
+  if (el.id === 'm-repeat') { m.repeat = Math.max(1, Math.min(9999, parseInt(el.value, 10) || 1)); save(); return; }
+  if (el.id === 'rec-delays' && S.rec) { S.rec.delays = el.checked; return; }
+  if (el.id === 'm-enabled') { m.enabled = el.checked; save(); renderMacros(); return; }
+  const f = el.dataset.field;
   if (!f) return;
-  const s = m.steps[+t.dataset.i];
+  const s = m.steps[+el.dataset.i];
   if (!s) return;
-  if (f === 'ms') s.ms = Math.max(0, Math.min(600000, parseInt(t.value, 10) || 0));
-  else s[f] = t.value;
+  if (f === 'ms') s.ms = Math.max(0, Math.min(600000, parseInt(el.value, 10) || 0));
+  else s[f] = el.value;
   save();
   if (f === 'a') renderEditor();
 }
 
 /* ================= tuş eylemleri (tuş atama) ================= */
 const ACTION_TYPES = [
-  ['key', 'Tuş / kısayol gönder', 'keyboard', 'Başka bir tuş veya Ctrl + C gibi bir kısayol'],
-  ['open', 'Program, dosya veya site aç', 'folder', 'Uygulama, klasör, belge ya da web sitesi'],
-  ['text', 'Metin yaz', 'text', 'Hazır bir yazıyı tek tuşla yaz'],
-  ['disable', 'Tuşu devre dışı bırak', 'x', 'Tuşa basınca hiçbir şey olmasın'],
-  ['macro', 'Makro çalıştır', 'zap', 'Makrolar sayfasındaki bir makroyu başlat'],
+  ['key', t('Tuş / kısayol gönder'), 'keyboard', t('Başka bir tuş veya Ctrl + C gibi bir kısayol')],
+  ['open', t('Program, dosya veya site aç'), 'folder', t('Uygulama, klasör, belge ya da web sitesi')],
+  ['text', t('Metin yaz'), 'text', t('Hazır bir yazıyı tek tuşla yaz')],
+  ['disable', t('Tuşu devre dışı bırak'), 'x', t('Tuşa basınca hiçbir şey olmasın')],
+  ['macro', t('Makro çalıştır'), 'zap', t('Makrolar sayfasındaki bir makroyu başlat')],
 ];
 const actType = r => r.action || 'key';
 
@@ -1008,11 +1009,11 @@ const actionTarget = r => ({ vk: r.to, name: r.toName, ctrl: r.ctrl, shift: r.sh
 
 function actionSummary(r) {
   switch (actType(r)) {
-    case 'key': return r.to ? `${comboText(actionTarget(r))} gönder` : 'Tuş seçilmedi';
-    case 'open': return r.path ? `${baseName(r.path)} aç` : 'Yol seçilmedi';
-    case 'text': return r.text ? `Yaz: “${r.text.length > 40 ? r.text.slice(0, 40) + '…' : r.text}”` : 'Metin boş';
-    case 'disable': return 'Devre dışı';
-    case 'macro': { const m = S.config.macros.find(x => x.id === r.macroId); return m ? `Makro: ${m.name}` : 'Makro seçilmedi'; }
+    case 'key': return r.to ? t('{c} gönder', { c: comboText(actionTarget(r)) }) : t('Tuş seçilmedi');
+    case 'open': return r.path ? t('{n} aç', { n: baseName(r.path) }) : t('Yol seçilmedi');
+    case 'text': return r.text ? t('Yaz: “{s}”', { s: r.text.length > 40 ? r.text.slice(0, 40) + '…' : r.text }) : t('Metin boş');
+    case 'disable': return t('Devre dışı');
+    case 'macro': { const m = S.config.macros.find(x => x.id === r.macroId); return m ? t('Makro: {n}', { n: m.name }) : t('Makro seçilmedi'); }
   }
   return '';
 }
@@ -1021,8 +1022,8 @@ function actionShort(r) {
   switch (actType(r)) {
     case 'key': return '→ ' + comboText(actionTarget(r));
     case 'open': return '▶ ' + baseName(r.path);
-    case 'text': return '✎ metin';
-    case 'disable': return '⦸ kapalı';
+    case 'text': return t('✎ metin');
+    case 'disable': return t('⦸ kapalı');
     case 'macro': { const m = S.config.macros.find(x => x.id === r.macroId); return '⚡ ' + (m ? m.name : '?'); }
   }
   return '';
@@ -1041,20 +1042,20 @@ function renderRemaps() {
   const el = $('#remap-list');
   const rs = S.config.remaps;
   if (!rs.length) {
-    el.innerHTML = `<div class="card empty">${ic('swap')}<h3>Tuş ataması yok</h3>
-      <p>Bir tuşa başka bir tuşun ya da kısayolun görevini verebilir, program veya site açtırabilir, metin yazdırabilir ya da tuşu kapatabilirsin.</p>
-      <button class="btn primary" data-act="new-remap">${ic('plus')}Yeni atama</button></div>`;
+    el.innerHTML = `<div class="card empty">${ic('swap')}<h3>${t('Tuş ataması yok')}</h3>
+      <p>${t('Bir tuşa başka bir tuşun ya da kısayolun görevini verebilir, program veya site açtırabilir, metin yazdırabilir ya da tuşu kapatabilirsin.')}</p>
+      <button class="btn primary" data-act="new-remap">${ic('plus')}${t('Yeni atama')}</button></div>`;
     return;
   }
   el.innerHTML = rs.map((r, i) => `
     <div class="remap ${r.enabled === false ? 'off' : ''} ${actionValid(r) ? '' : 'invalid'}">
-      <div class="side"><span class="small">Basılan tuş</span><span class="kbd">${esc(r.fromName || keyName(r.from))}</span></div>
+      <div class="side"><span class="small">${t('Basılan tuş')}</span><span class="kbd">${esc(r.fromName || keyName(r.from))}</span></div>
       <div class="arrow">${ic('arrow')}</div>
       <div class="side"><span class="small">${esc((ACTION_TYPES.find(a => a[0] === actType(r)) || [])[1] || '')}</span>
         <div class="act-sum"><span class="act-ic">${ic(actionIcon(r))}</span><span>${esc(actionSummary(r))}</span></div></div>
-      <label class="switch" title="Etkin"><input type="checkbox" data-act="toggle" data-i="${i}" ${r.enabled !== false ? 'checked' : ''}><span></span></label>
-      <button class="btn" data-act="edit" data-i="${i}">Düzenle</button>
-      <button class="btn ghost icon" data-act="del" data-i="${i}" title="Sil">${ic('trash')}</button>
+      <label class="switch" title="${t('Etkin')}"><input type="checkbox" data-act="toggle" data-i="${i}" ${r.enabled !== false ? 'checked' : ''}><span></span></label>
+      <button class="btn" data-act="edit" data-i="${i}">${t('Düzenle')}</button>
+      <button class="btn ghost icon" data-act="del" data-i="${i}" title="${t('Sil')}">${ic('trash')}</button>
     </div>`).join('');
 }
 
@@ -1068,50 +1069,50 @@ function openActionEditor(fromVk, fromName) {
 }
 
 const QUICK_OPEN = [
-  ['Hesap Makinesi', 'calc.exe'], ['Not Defteri', 'notepad.exe'], ['Dosya Gezgini', 'explorer.exe'],
-  ['Görev Yöneticisi', 'taskmgr.exe'], ['YouTube', 'https://www.youtube.com'], ['Google', 'https://www.google.com'],
+  [t('Hesap Makinesi'), 'calc.exe'], [t('Not Defteri'), 'notepad.exe'], [t('Dosya Gezgini'), 'explorer.exe'],
+  [t('Görev Yöneticisi'), 'taskmgr.exe'], ['YouTube', 'https://www.youtube.com'], ['Google', 'https://www.google.com'],
 ];
 
 function renderActionEditor() {
   const d = S.ae;
   if (!d) return;
-  const t = actType(d);
+  const at = actType(d);
   let body = '';
-  if (t === 'key') {
-    body = `<div class="trigger-box">${d.to ? comboHtml(actionTarget(d)) : '<span class="muted">Seçilmedi</span>'}
-        <button class="btn" data-ae="pick-to">${ic('keyboard')}Kısayol yakala</button></div>
-      <div class="muted small" style="margin-top:8px">Ctrl + C gibi bir kısayola basabilir ya da listeden medya tuşu seçebilirsin.</div>`;
-  } else if (t === 'open') {
-    body = `<div class="ae-row"><input class="input grow" id="ae-path" value="${esc(d.path || '')}" placeholder="C:\\...\\program.exe veya https://site.com" spellcheck="false">
-        <button class="btn" data-ae="browse">${ic('folder')}Seç</button></div>
-      <input class="input" id="ae-args" value="${esc(d.args || '')}" placeholder="Parametreler (isteğe bağlı)" spellcheck="false" style="width:100%;margin-top:8px">
-      <div class="muted small" style="margin:12px 0 6px">Hızlı seçim</div>
+  if (at === 'key') {
+    body = `<div class="trigger-box">${d.to ? comboHtml(actionTarget(d)) : `<span class="muted">${t('Seçilmedi')}</span>`}
+        <button class="btn" data-ae="pick-to">${ic('keyboard')}${t('Kısayol yakala')}</button></div>
+      <div class="muted small" style="margin-top:8px">${t('Ctrl + C gibi bir kısayola basabilir ya da listeden medya tuşu seçebilirsin.')}</div>`;
+  } else if (at === 'open') {
+    body = `<div class="ae-row"><input class="input grow" id="ae-path" value="${esc(d.path || '')}" placeholder="${esc(t('C:\\...\\program.exe veya https://site.com'))}" spellcheck="false">
+        <button class="btn" data-ae="browse">${ic('folder')}${t('Seç')}</button></div>
+      <input class="input" id="ae-args" value="${esc(d.args || '')}" placeholder="${t('Parametreler (isteğe bağlı)')}" spellcheck="false" style="width:100%;margin-top:8px">
+      <div class="muted small" style="margin:12px 0 6px">${t('Hızlı seçim')}</div>
       <div class="chips">${QUICK_OPEN.map(([n, p]) => `<button class="chip" data-ae="quick" data-path="${esc(p)}">${esc(n)}</button>`).join('')}</div>`;
-  } else if (t === 'text') {
-    body = `<textarea class="input" id="ae-text" rows="4" placeholder="Bu tuşa basınca yazılacak metin. Alt satıra geçmek Enter'a basmak gibidir." spellcheck="false">${esc(d.text || '')}</textarea>`;
-  } else if (t === 'disable') {
-    body = `<div class="notice warn" style="margin:0">${ic('info')}<div>Bu tuşa basınca hiçbir şey olmayacak. Geri açmak için atamayı kapat ya da kaldır.</div></div>`;
-  } else if (t === 'macro') {
+  } else if (at === 'text') {
+    body = `<textarea class="input" id="ae-text" rows="4" placeholder="${esc(t("Bu tuşa basınca yazılacak metin. Alt satıra geçmek Enter'a basmak gibidir."))}" spellcheck="false">${esc(d.text || '')}</textarea>`;
+  } else if (at === 'disable') {
+    body = `<div class="notice warn" style="margin:0">${ic('info')}<div>${t('Bu tuşa basınca hiçbir şey olmayacak. Geri açmak için atamayı kapat ya da kaldır.')}</div></div>`;
+  } else if (at === 'macro') {
     const ms = S.config.macros;
     body = ms.length
-      ? `<select class="input" id="ae-macro" style="width:100%"><option value="">Makro seç…</option>
-          ${ms.map(m => `<option value="${m.id}" ${d.macroId === m.id ? 'selected' : ''}>${esc(m.name || 'Adsız makro')} (${m.steps.length} adım)</option>`).join('')}</select>
-         <div class="muted small" style="margin-top:8px">Makronun kendi kısayolu olmasa da bu tuşla çalışır.</div>`
-      : `<div class="notice" style="margin:0">${ic('info')}<div>Henüz makro yok. Önce Makrolar sayfasından bir makro oluştur.</div></div>`;
+      ? `<select class="input" id="ae-macro" style="width:100%"><option value="">${t('Makro seç…')}</option>
+          ${ms.map(m => `<option value="${m.id}" ${d.macroId === m.id ? 'selected' : ''}>${esc(m.name || t('Adsız makro'))} (${t('{n} adım', { n: m.steps.length })})</option>`).join('')}</select>
+         <div class="muted small" style="margin-top:8px">${t('Makronun kendi kısayolu olmasa da bu tuşla çalışır.')}</div>`
+      : `<div class="notice" style="margin:0">${ic('info')}<div>${t('Henüz makro yok. Önce Makrolar sayfasından bir makro oluştur.')}</div></div>`;
   }
 
   const m = $('#modal');
   m.innerHTML = `<div class="modal-box wide">
-    <h2>Tuş eylemi</h2>
-    <div class="ae-key"><span class="kbd big">${esc(d.fromName || keyName(d.from))}</span><span class="muted">tuşuna basınca:</span></div>
+    <h2>${t('Tuş eylemi')}</h2>
+    <div class="ae-key"><span class="kbd big">${esc(d.fromName || keyName(d.from))}</span><span class="muted">${t('tuşuna basınca:')}</span></div>
     <div class="ae-types">${ACTION_TYPES.map(([k, l, i, desc]) => `
-      <button class="ae-type ${t === k ? 'on' : ''}" data-ae="type" data-type="${k}">${ic(i)}<span><b>${l}</b><small>${desc}</small></span></button>`).join('')}</div>
+      <button class="ae-type ${at === k ? 'on' : ''}" data-ae="type" data-type="${k}">${ic(i)}<span><b>${l}</b><small>${desc}</small></span></button>`).join('')}</div>
     <div class="ae-body">${body}</div>
     <div class="modal-foot">
-      ${d._existing ? `<button class="btn danger" data-ae="remove">${ic('trash')}Atamayı kaldır</button>` : ''}
+      ${d._existing ? `<button class="btn danger" data-ae="remove">${ic('trash')}${t('Atamayı kaldır')}</button>` : ''}
       <span style="flex:1"></span>
-      <button class="btn" data-ae="cancel">İptal</button>
-      <button class="btn primary" data-ae="save">${ic('check')}Ata</button>
+      <button class="btn" data-ae="cancel">${t('İptal')}</button>
+      <button class="btn primary" data-ae="save">${ic('check')}${t('Ata')}</button>
     </div>
   </div>`;
   m.classList.remove('hidden');
@@ -1123,11 +1124,11 @@ function renderActionEditor() {
 function onActionEditorInput(e) {
   const d = S.ae;
   if (!d) return;
-  const t = e.target;
-  if (t.id === 'ae-path') d.path = t.value;
-  else if (t.id === 'ae-args') d.args = t.value;
-  else if (t.id === 'ae-text') d.text = t.value;
-  else if (t.id === 'ae-macro') d.macroId = t.value;
+  const el = e.target;
+  if (el.id === 'ae-path') d.path = el.value;
+  else if (el.id === 'ae-args') d.args = el.value;
+  else if (el.id === 'ae-text') d.text = el.value;
+  else if (el.id === 'ae-macro') d.macroId = el.value;
 }
 
 function closeActionEditor() {
@@ -1149,7 +1150,7 @@ async function onActionEditorClick(e) {
       renderActionEditor();
       break;
     case 'pick-to': {
-      const r = await pickKey({ title: 'Gönderilecek tuş', sub: 'Tek bir tuşa ya da Ctrl + C gibi bir kısayola bas.' });
+      const r = await pickKey({ title: t('Gönderilecek tuş'), sub: t('Tek bir tuşa ya da Ctrl + C gibi bir kısayola bas.') });
       if (r) Object.assign(d, { to: r.vk, toName: r.name, ctrl: !!r.ctrl, shift: !!r.shift, alt: !!r.alt, win: !!r.win });
       renderActionEditor();  // pickKey pencereyi kullandı: düzenleyiciyi geri aç
       break;
@@ -1169,12 +1170,12 @@ async function onActionEditorClick(e) {
       S.config.remaps = S.config.remaps.filter(r => r.from !== d.from);
       closeActionEditor();
       afterRemapChange();
-      toast('Atama kaldırıldı', 'ok');
+      toast(t('Atama kaldırıldı'), 'ok');
       break;
     case 'save': {
       if (!actionValid(d)) {
-        const msg = { key: 'Gönderilecek tuşu seç', open: 'Açılacak programı ya da siteyi seç', text: 'Yazılacak metni gir', macro: 'Bir makro seç' }[actType(d)];
-        toast(msg || 'Eksik bilgi', 'warn');
+        const msg = { key: t('Gönderilecek tuşu seç'), open: t('Açılacak programı ya da siteyi seç'), text: t('Yazılacak metni gir'), macro: t('Bir makro seç') }[actType(d)];
+        toast(msg || t('Eksik bilgi'), 'warn');
         break;
       }
       const r = Object.assign({}, d);
@@ -1200,7 +1201,7 @@ function afterRemapChange() {
 
 async function newRemap() {
   if (S.view !== 'remap' && S.view !== 'keyboard') go('remap');
-  const res = await pickKey({ title: 'Hangi tuş?', sub: 'Görevini değiştirmek istediğin tuşa bas ya da listeden seç.' });
+  const res = await pickKey({ title: t('Hangi tuş?'), sub: t('Görevini değiştirmek istediğin tuşa bas ya da listeden seç.') });
   if (!res) return;
   openActionEditor(res.vk, res.name);
 }
@@ -1216,13 +1217,29 @@ async function onRemapClick(e) {
 }
 
 function onRemapChange(e) {
-  const t = e.target;
-  if (t.dataset.act !== 'toggle') return;
-  const r = S.config.remaps[+t.dataset.i];
-  if (r) { r.enabled = t.checked; afterRemapChange(); }
+  const el = e.target;
+  if (el.dataset.act !== 'toggle') return;
+  const r = S.config.remaps[+el.dataset.i];
+  if (r) { r.enabled = el.checked; afterRemapChange(); }
 }
 
 /* ================= ayarlar ================= */
+const pct = v => (LANG === 'tr' ? '%' + v : v + '%');
+
+// Dil değişince ayarı hemen kaydet ve arayüzü yeni dille yeniden yükle
+function setLanguage(lang) {
+  if (lang === LANG) return;
+  S.config.settings.language = lang;
+  clearTimeout(saveTimer);
+  send({ cmd: 'saveConfig', config: S.config });
+  setTimeout(() => {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', lang);
+    u.hash = 'settings';
+    location.replace(u.href);
+  }, 150);
+}
+
 function toggleRow(key, title, desc) {
   return `<div class="setting"><div><div class="s-title">${title}</div><div class="s-desc">${desc}</div></div>
     <label class="switch"><input type="checkbox" data-setting="${key}" ${S.config.settings[key] ? 'checked' : ''}><span></span></label></div>`;
@@ -1233,58 +1250,65 @@ function renderSettings() {
   const row = (k, v) => `<div class="info-row"><span class="k">${k}</span><span>${esc(v)}</span></div>`;
   $('#settings').innerHTML = `
     <div class="card">
-      <div class="card-title">${ic('sliders')}Genel</div>
-      ${toggleRow('autostart', 'Windows açılışında başlat', 'Oturum açınca uygulama sistem tepsisinde gizli olarak başlar.')}
-      ${toggleRow('closeToTray', 'Kapatınca sistem tepsisine küçült', 'Pencereyi kapatsan da makrolar çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıklayıp Çıkış\'ı seç.')}
-      <div class="setting"><div><div class="s-title">Tema</div><div class="s-desc">Uygulamanın görünümü</div></div>
+      <div class="card-title">${ic('sliders')}${t('Genel')}</div>
+      ${toggleRow('autostart', t('Windows açılışında başlat'), t('Oturum açınca uygulama sistem tepsisinde gizli olarak başlar.'))}
+      ${toggleRow('closeToTray', t('Kapatınca sistem tepsisine küçült'), t("Pencereyi kapatsan da makrolar çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıklayıp Çıkış'ı seç."))}
+      <div class="setting"><div><div class="s-title">${t('Dil')}</div><div class="s-desc">${t('Uygulamanın dili')}</div></div>
+        <div class="segmented" id="lang-seg">
+          <button data-lang="tr" class="${LANG === 'tr' ? 'on' : ''}">Türkçe</button>
+          <button data-lang="en" class="${LANG === 'en' ? 'on' : ''}">English</button>
+        </div></div>
+      <div class="setting"><div><div class="s-title">${t('Tema')}</div><div class="s-desc">${t('Uygulamanın görünümü')}</div></div>
         <div class="segmented" id="theme-seg">
-          <button data-theme="dark" class="${s.theme !== 'light' ? 'on' : ''}">Koyu</button>
-          <button data-theme="light" class="${s.theme === 'light' ? 'on' : ''}">Açık</button>
+          <button data-theme="dark" class="${s.theme !== 'light' ? 'on' : ''}">${t('Koyu')}</button>
+          <button data-theme="light" class="${s.theme === 'light' ? 'on' : ''}">${t('Açık')}</button>
         </div></div>
     </div>
     <div class="card">
-      <div class="card-title">${ic('battery')}Pil</div>
-      ${toggleRow('notify', 'Düşük pil bildirimi', 'Pil eşiğin altına düşünce Windows bildirimi gösterilir.')}
-      <div class="setting"><div><div class="s-title">Bildirim eşiği</div><div class="s-desc">Pil bu yüzdeye inince uyar</div></div>
-        <div class="range"><input type="range" min="5" max="50" step="5" id="low-range" value="${s.lowBattery}"><span class="val" id="low-val">%${s.lowBattery}</span></div></div>
+      <div class="card-title">${ic('battery')}${t('Pil')}</div>
+      ${toggleRow('notify', t('Düşük pil bildirimi'), t('Pil eşiğin altına düşünce Windows bildirimi gösterilir.'))}
+      <div class="setting"><div><div class="s-title">${t('Bildirim eşiği')}</div><div class="s-desc">${t('Pil bu yüzdeye inince uyar')}</div></div>
+        <div class="range"><input type="range" min="5" max="50" step="5" id="low-range" value="${s.lowBattery}"><span class="val" id="low-val">${pct(s.lowBattery)}</span></div></div>
     </div>
     <div class="card">
-      <div class="card-title">${ic('radio')}Cihaz</div>
-      ${toggleRow('pollDongle', '2.4G bağlantısını algıla', 'Alıcıya 4 saniyede bir salt okunur durum komutu (01) gönderir. Kapatırsan 2.4G modu algılanamaz.')}
+      <div class="card-title">${ic('radio')}${t('Cihaz')}</div>
+      ${toggleRow('pollDongle', t('2.4G bağlantısını algıla'), t('Alıcıya 4 saniyede bir salt okunur durum komutu (01) gönderir. Kapatırsan 2.4G modu algılanamaz.'))}
       <div class="info-rows">
-        ${row('2.4G alıcı', 'USB 32C2:0018 · kontrol kanalı 0xFFB5')}
+        ${row(t('2.4G alıcı'), t('USB 32C2:0018 · kontrol kanalı 0xFFB5'))}
         ${row('Bluetooth', '32C2:6621 · Nordic nRF52')}
-        ${row('Klavye kancası', info.hookOk ? 'Çalışıyor' : 'Kurulamadı')}
-        ${row('Sürüm', 'Zeron Control ' + (info.version || ''))}
+        ${row(t('Klavye kancası'), info.hookOk ? t('Çalışıyor') : t('Kurulamadı'))}
+        ${row(t('Sürüm'), 'Zeron Control ' + (info.version || ''))}
       </div>
     </div>
     <div class="card">
-      <div class="card-title">${ic('folder')}Veri</div>
-      <div class="setting"><div><div class="s-title">Dışa aktar</div><div class="s-desc">Makro ve tuş atamalarını bir JSON dosyasına kaydet.</div></div>
-        <button class="btn" data-act="export">${ic('download')}Dışa aktar</button></div>
-      <div class="setting"><div><div class="s-title">İçe aktar</div><div class="s-desc">Dışa aktarılmış dosyadaki makro ve atamaları ekle.</div></div>
-        <button class="btn" data-act="import">${ic('upload')}İçe aktar</button></div>
-      <div class="setting"><div><div class="s-title">Ayar klasörü</div><div class="s-desc">${esc(info.configPath || '')}</div></div>
-        <button class="btn" data-act="folder">${ic('folder')}Klasörü aç</button></div>
+      <div class="card-title">${ic('folder')}${t('Veri')}</div>
+      <div class="setting"><div><div class="s-title">${t('Dışa aktar')}</div><div class="s-desc">${t('Makro ve tuş atamalarını bir JSON dosyasına kaydet.')}</div></div>
+        <button class="btn" data-act="export">${ic('download')}${t('Dışa aktar')}</button></div>
+      <div class="setting"><div><div class="s-title">${t('İçe aktar')}</div><div class="s-desc">${t('Dışa aktarılmış dosyadaki makro ve atamaları ekle.')}</div></div>
+        <button class="btn" data-act="import">${ic('upload')}${t('İçe aktar')}</button></div>
+      <div class="setting"><div><div class="s-title">${t('Ayar klasörü')}</div><div class="s-desc">${esc(info.configPath || '')}</div></div>
+        <button class="btn" data-act="folder">${ic('folder')}${t('Klasörü aç')}</button></div>
     </div>`;
 }
 
 function onSettingsChange(e) {
-  const t = e.target;
-  const key = t.dataset.setting;
+  const el = e.target;
+  const key = el.dataset.setting;
   if (key) {
-    S.config.settings[key] = t.checked;
+    S.config.settings[key] = el.checked;
     save();
     if (key === 'pollDongle') send({ cmd: 'refresh' });
   }
-  if (t.id === 'low-range') { S.config.settings.lowBattery = +t.value; save(); }
+  if (el.id === 'low-range') { S.config.settings.lowBattery = +el.value; save(); }
 }
 
 function onSettingsInput(e) {
-  if (e.target.id === 'low-range') $('#low-val').textContent = '%' + e.target.value;
+  if (e.target.id === 'low-range') $('#low-val').textContent = pct(e.target.value);
 }
 
 function onSettingsClick(e) {
+  const lg = e.target.closest('[data-lang]');
+  if (lg) { setLanguage(lg.dataset.lang); return; }
   const th = e.target.closest('[data-theme]');
   if (th) { S.config.settings.theme = th.dataset.theme; save(); applyTheme(); renderSettings(); return; }
   const b = e.target.closest('[data-act]');
@@ -1313,22 +1337,23 @@ function onImport(e) {
     rs.forEach(r => { if (!S.config.remaps.some(o => o.from === r.from)) S.config.remaps.push(Object.assign({}, r, { id: uid('r') })); });
     save();
     renderAll();
-    toast(`${ms.length} makro, ${rs.length} atama içe aktarıldı`, 'ok');
-  }).catch(() => toast('Dosya okunamadı', 'warn'));
+    toast(t('{m} makro, {r} atama içe aktarıldı', { m: ms.length, r: rs.length }), 'ok');
+  }).catch(() => toast(t('Dosya okunamadı'), 'warn'));
 }
 
 /* ================= başlat ================= */
 function init() {
+  translateDom();
   hydrateIcons();
   $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
   $$('[data-goto]').forEach(b => b.addEventListener('click', () => (b.dataset.goto === 'macros' ? newMacro() : newRemap())));
-  $('#btn-refresh').addEventListener('click', () => { send({ cmd: 'refresh' }); toast('Durum yenileniyor', '', 'refresh'); });
+  $('#btn-refresh').addEventListener('click', () => { send({ cmd: 'refresh' }); toast(t('Durum yenileniyor'), '', 'refresh'); });
   $('#btn-new-macro').addEventListener('click', () => newMacro());
-  $('#btn-stop-all').addEventListener('click', () => { send({ cmd: 'stopMacros' }); toast('Çalışan makrolar durduruldu', 'ok'); });
+  $('#btn-stop-all').addEventListener('click', () => { send({ cmd: 'stopMacros' }); toast(t('Çalışan makrolar durduruldu'), 'ok'); });
   $('#btn-new-remap').addEventListener('click', newRemap);
   $('#engine-toggle').addEventListener('change', e => {
     S.config.settings.enabled = e.target.checked;
-    $('#engine-sub').textContent = e.target.checked ? 'Etkin' : 'Duraklatıldı';
+    $('#engine-sub').textContent = e.target.checked ? t('Etkin') : t('Duraklatıldı');
     save();
   });
 
@@ -1366,16 +1391,17 @@ function init() {
   if (host) {
     host.addEventListener('message', e => onMessage(e.data));
     send({ cmd: 'ready' });
+    if (location.hash === '#settings') S.startView = 'settings';
   } else {
     // Tarayıcıda önizleme için örnek veri
     const demo = {
       macros: [
-        { id: 'm1', name: 'E-posta imzası', enabled: true, mode: 'once', trigger: { vk: 0x7C, name: 'F13' },
-          steps: [{ t: 'text', s: 'Saygılarımla,' }, { t: 'delay', ms: 120 }, { t: 'key', vk: 0x0D, name: 'Enter', a: 'press' }] },
-        { id: 'm2', name: 'Oyun: hızlı tıklama', enabled: true, mode: 'toggle', trigger: { vk: 0x51, name: 'Q', ctrl: true, shift: true }, steps: [] },
-        { id: 'm3', name: 'Ekran görüntüsü', enabled: true, mode: 'once', trigger: { vk: 0x42, name: 'B', ctrl: true }, steps: [] },
+        { id: 'm1', name: t('E-posta imzası'), enabled: true, mode: 'once', trigger: { vk: 0x7C, name: 'F13' },
+          steps: [{ t: 'text', s: t('Saygılarımla,') }, { t: 'delay', ms: 120 }, { t: 'key', vk: 0x0D, name: 'Enter', a: 'press' }] },
+        { id: 'm2', name: t('Oyun: hızlı tıklama'), enabled: true, mode: 'toggle', trigger: { vk: 0x51, name: 'Q', ctrl: true, shift: true }, steps: [] },
+        { id: 'm3', name: t('Ekran görüntüsü'), enabled: true, mode: 'once', trigger: { vk: 0x42, name: 'B', ctrl: true }, steps: [] },
       ],
-      remaps: [{ id: 'r1', from: 0x14, fromName: 'Caps Lock', to: 0xA2, toName: 'Sol Ctrl', enabled: true }, { id: 'r2', from: 0x2E, fromName: 'Del', to: 0xB3, toName: 'Oynat/Duraklat', enabled: true }, { id: 'r3', from: 0xAD, fromName: 'Sessiz', to: 0xB3, toName: 'Oynat/Duraklat', enabled: true }, { id: 'r4', from: 0x24, fromName: 'Home', action: 'open', path: 'C:\\Program Files\\Mozilla Firefox\\firefox.exe', enabled: true }, { id: 'r5', from: 0x23, fromName: 'End', action: 'text', text: 'Merhaba, nasılsın?', enabled: true }, { id: 'r6', from: 0x5B, fromName: 'Win', action: 'disable', enabled: true }, { id: 'r7', from: 0x22, fromName: 'PgDn', action: 'macro', macroId: 'm1', enabled: true }],
+      remaps: [{ id: 'r1', from: 0x14, fromName: 'Caps Lock', to: 0xA2, toName: t('Sol Ctrl'), enabled: true }, { id: 'r2', from: 0x2E, fromName: 'Del', to: 0xB3, toName: t('Oynat/Duraklat'), enabled: true }, { id: 'r3', from: 0xAD, fromName: t('Sessiz'), to: 0xB3, toName: t('Oynat/Duraklat'), enabled: true }, { id: 'r4', from: 0x24, fromName: 'Home', action: 'open', path: 'C:\\Program Files\\Mozilla Firefox\\firefox.exe', enabled: true }, { id: 'r5', from: 0x23, fromName: 'End', action: 'text', text: t('Merhaba, nasılsın?'), enabled: true }, { id: 'r6', from: 0x5B, fromName: 'Win', action: 'disable', enabled: true }, { id: 'r7', from: 0x22, fromName: 'PgDn', action: 'macro', macroId: 'm1', enabled: true }],
     };
     onMessage({ type: 'init', config: demo, version: 'önizleme', hookOk: true, mica: false });
     document.body.classList.add('noanim');

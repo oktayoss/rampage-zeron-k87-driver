@@ -2,7 +2,7 @@
 ; Derleme: app\installer.bat  →  app\build\ZeronControlSetup-<sürüm>.exe
 
 #define AppName "Zeron Control"
-#define AppVersion "1.0.2"
+#define AppVersion "1.1.0"
 #define AppExe "ZeronControl.exe"
 
 [Setup]
@@ -34,11 +34,15 @@ MinVersion=10.0
 AppMutex=ZeronControl.SingleInstance
 CloseApplications=yes
 VersionInfoVersion={#AppVersion}
-VersionInfoDescription={#AppName} Kurulum
+VersionInfoDescription={#AppName} Setup
 
 [Languages]
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[CustomMessages]
+turkish.AppComment=Rampage K87 Zeron klavye kontrol uygulaması
+english.AppComment=Control app for the Rampage K87 Zeron keyboard
 
 [Tasks]
 ; işaretsiz bırakılırsa sadece Başlat menüsüne eklenir (Windows aramasında çıkar)
@@ -49,10 +53,13 @@ Source: "..\build\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\ui\*"; DestDir: "{app}\ui"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Rampage K87 Zeron klavye kontrol uygulaması"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "{cm:AppComment}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
+; kurulum dili uygulamanın varsayılan dili olur (uygulamada Ayarlar > Dil ile değiştirilebilir)
+Root: HKCU; Subkey: "Software\ZeronControl"; ValueType: string; ValueName: "Language"; ValueData: "tr"; Languages: turkish; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\ZeronControl"; ValueType: string; ValueName: "Language"; ValueData: "en"; Languages: english; Flags: uninsdeletekey
 ; "Windows ile başlat" kaydını uygulama kendisi yazar; kaldırırken silinsin
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "ZeronControl"; Flags: uninsdeletevalue
 
