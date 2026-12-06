@@ -1,5 +1,7 @@
 # Zeron Control
 
+**Türkçe** | [English](README.en.md)
+
 **Rampage K87 Zeron** klavye için resmi olmayan Windows kontrol uygulaması. Klavyenin kendi yazılımı olmadığı için sıfırdan yazıldı.
 
 ## İndir ve kullan
