@@ -4,7 +4,7 @@
 
 An unofficial Windows control app for the **Rampage K87 Zeron** keyboard. The keyboard ships without any software, so this was written from scratch.
 
-> The app's interface is currently in **Turkish** only.
+> The app is available in **English** and **Turkish**. It uses the language you pick in the installer; you can change it later in **Settings → Language**.
 
 ## Download and install
 
@@ -28,7 +28,7 @@ No admin rights needed. To remove it: **Settings → Apps → Zeron Control → 
   - type a piece of text,
   - run a macro,
   - or disable the key entirely.
-- Runs in the system tray, starts with Windows, light/dark theme, settings export/import.
+- English and Turkish interface, runs in the system tray, starts with Windows, light/dark theme, settings export/import.
 
 Macros and actions run in software (through a Windows keyboard hook); nothing is written to the keyboard's memory. They work while the app is running, and because Windows does not tell keyboards apart, they apply to every connected keyboard.
 

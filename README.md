@@ -26,7 +26,7 @@ Yönetici izni gerekmez. Kaldırmak için: **Ayarlar → Uygulamalar → Zeron C
   - metin yazma,
   - makro çalıştırma
   görevi verilebilir ya da tuş devre dışı bırakılabilir.
-- Sistem tepsisinde çalışma, Windows ile başlama, açık/koyu tema, ayarları dışa/içe aktarma.
+- Türkçe ve İngilizce arayüz (kurulumda seçilen dil; sonra Ayarlar → Dil'den değiştirilebilir), sistem tepsisinde çalışma, Windows ile başlama, açık/koyu tema, ayarları dışa/içe aktarma.
 
 Makro ve eylemler yazılım tarafında (Windows klavye kancası ile) çalışır; klavyenin belleğine bir şey yazılmaz. Uygulama açıkken geçerlidir ve Windows klavyeleri ayırt etmediği için bağlı tüm klavyelerde çalışır.
 
