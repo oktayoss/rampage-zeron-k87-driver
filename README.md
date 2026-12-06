@@ -4,17 +4,15 @@
 
 **Rampage K87 Zeron** klavye için resmi olmayan Windows kontrol uygulaması. Klavyenin kendi yazılımı olmadığı için sıfırdan yazıldı.
 
-## İndir ve kullan
+## İndir ve kur
 
-1. Sağdaki **Releases** bölümünden en son `ZeronControl-...-win64.zip` dosyasını indir.
-2. Zip'i bir klasöre çıkar (örneğin `Belgeler\ZeronControl`).
-3. `ZeronControl.exe`'yi çalıştır. Kurulum gerekmez.
+1. Sağdaki **Releases** bölümünden en son `ZeronControlSetup-....exe` dosyasını indir.
+2. Çalıştır ve kurulumu tamamla. **"Masaüstü simgesi oluştur"** kutusu işaretli gelir; istemezsen işareti kaldır.
+3. Uygulama Başlat menüsüne eklenir: Windows aramasında **Zeron Control** yazarak açabilirsin.
 
 > Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır**'a tıkla. Uygulama imzalı olmadığı için bu uyarı çıkar.
 
-İstersen zip'teki klasörde `install.ps1`'e sağ tıklayıp **PowerShell ile çalıştır** diyerek uygulamayı kurabilirsin: programlar klasörüne kopyalanır, masaüstüne ve Başlat menüsüne kısayol eklenir (Windows aramasında "Zeron Control" diye çıkar). Kaldırmak için `install.ps1 -Uninstall`.
-
-`ui` klasörü exe'nin yanında kalmalı. Windows 10/11 gerekir; WebView2 Runtime Windows 11'de ve güncel Windows 10'da zaten yüklüdür, yoksa [Microsoft'tan](https://developer.microsoft.com/microsoft-edge/webview2/) indirilebilir.
+Yönetici izni gerekmez. Kaldırmak için: **Ayarlar → Uygulamalar → Zeron Control → Kaldır**. Windows 10/11 gerekir; WebView2 Runtime Windows 11'de ve güncel Windows 10'da zaten yüklüdür, yoksa [Microsoft'tan](https://developer.microsoft.com/microsoft-edge/webview2/) indirilebilir.
 
 ## Özellikler
 
@@ -41,6 +39,8 @@ app\build.bat
 ```
 
 İlk derlemede WebView2 SDK NuGet'ten otomatik indirilir. Çıktı: `app\build\ZeronControl.exe` (yanındaki `ui` klasörüyle birlikte).
+
+Kurulum programı için [Inno Setup 6](https://jrsoftware.org/isinfo.php) gerekir (`winget install JRSoftware.InnoSetup`): `app\installer.bat` çalıştırılınca `app\build\ZeronControlSetup-<sürüm>.exe` üretilir.
 
 Ayarlar `%APPDATA%\ZeronControl\config.json` dosyasında tutulur.
 
