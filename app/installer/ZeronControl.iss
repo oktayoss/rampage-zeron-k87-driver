@@ -30,9 +30,8 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-; Uygulama açıksa kurulum kapatılmasını ister
-AppMutex=ZeronControl.SingleInstance
-CloseApplications=yes
+; Uygulama açıksa kurulum kendisi kapatır (bkz. [Code]); Windows'un "uygulamaları kapat" sayfası gerekmez
+CloseApplications=no
 VersionInfoVersion={#AppVersion}
 VersionInfoDescription={#AppName} Setup
 
@@ -65,6 +64,24 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; uygulama içinden yapılan (sessiz) güncellemeden sonra uygulamayı yeniden aç
+Filename: "{app}\{#AppExe}"; Flags: nowait; Check: IsSilentUpdate
 
 [UninstallRun]
 Filename: "{cmd}"; Parameters: "/c taskkill /im {#AppExe} /f"; Flags: runhidden; RunOnceId: "KillApp"
+
+[Code]
+// "Kur"a basılınca çalışan uygulamayı kapat (tepside çalıştığı için kendi kendine kapanmaz)
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/f /im {#AppExe}', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if Code = 0 then Sleep(700);
+  Result := '';
+end;
+
+function IsSilentUpdate: Boolean;
+begin
+  Result := WizardSilent;
+end;

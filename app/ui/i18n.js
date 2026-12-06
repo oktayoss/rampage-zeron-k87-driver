@@ -318,6 +318,27 @@ const EN = {
   'Durum yenileniyor': 'Refreshing status',
   'Çalışan makrolar durduruldu': 'Running macros stopped',
 
+  // --- güncelleme ---
+  'Güncellemeler': 'Updates',
+  'Güncellemeleri otomatik denetle': 'Check for updates automatically',
+  "Açılışta ve günde bir kez GitHub'da yeni sürüm olup olmadığına bakar. Güncelleme sadece sen onaylayınca kurulur.":
+    'Looks for a new version on GitHub at startup and once a day. Updates are only installed when you confirm.',
+  'Yeni sürüm: {v}': 'New version: {v}',
+  'Yeni sürüm hazır: {v}': 'New version available: {v}',
+  'En güncel sürümü kullanıyorsun': 'You are on the latest version',
+  'Güncelleme denetlenemedi. İnternet bağlantını kontrol et.': 'Could not check for updates. Check your internet connection.',
+  'Güncelleme indirilemedi. Daha sonra tekrar dene.': 'Could not download the update. Try again later.',
+  'Kuruluyor… uygulama yeniden açılacak': 'Installing… the app will reopen',
+  'İndiriliyor… {p}': 'Downloading… {p}',
+  'Güncelle': 'Update',
+  'Denetleniyor…': 'Checking…',
+  '{v} sürümü hazır': '{v} is available',
+  'En güncel sürüm': 'Up to date',
+  'Denetlenemedi': 'Check failed',
+  'Neler yeni?': "What's new?",
+  'Şimdi denetle': 'Check now',
+  'Kapat': 'Close',
+
   // --- önizleme örnekleri ---
   'E-posta imzası': 'Email signature',
   'Saygılarımla,': 'Best regards,',

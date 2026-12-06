@@ -14,6 +14,8 @@ An unofficial Windows control app for the **Rampage K87 Zeron** keyboard. The ke
 
 > If Windows shows "Windows protected your PC", click **More info → Run anyway**. The warning appears because the app is not code-signed.
 
+**Updates:** The app checks for new versions itself; when one is out, an **Update** button appears in the sidebar. Click it to download and install, and the app reopens (can be turned off in Settings → Updates).
+
 No admin rights needed. To remove it: **Settings → Apps → Zeron Control → Uninstall**. Requires Windows 10/11. The WebView2 Runtime is preinstalled on Windows 11 and up-to-date Windows 10; otherwise get it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 ## Features

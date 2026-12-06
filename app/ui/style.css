@@ -586,3 +586,18 @@ textarea.input { width: 100%; height: auto; padding: 10px 12px; resize: vertical
   .list { max-height: 210px; }
   .field-label { width: 100%; }
 }
+
+/* ---------- güncelleme ---------- */
+.update-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid rgba(124, 92, 255, 0.45); background: linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(34, 211, 238, 0.10));
+}
+.update-card.hidden { display: none; }
+.update-card .label { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.update-card .label .ic { width: 15px; height: 15px; color: var(--accent-2); }
+.update-card .sub { color: var(--muted); font-size: 12px; }
+.update-card .btn { width: 100%; justify-content: center; }
+.progress { height: 6px; border-radius: 6px; background: var(--border); overflow: hidden; }
+.progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.2s; }
+.update-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.update-box .progress { width: 160px; }
