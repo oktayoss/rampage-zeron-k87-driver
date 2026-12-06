@@ -1,0 +1,11 @@
+# derleme çıktıları
+app/build/
+app/third_party/
+*.obj
+*.pdb
+
+# klavye/alıcı tarama kayıtları (cihaza özel adresler içerir)
+*_log.txt
+
+__pycache__/
+*.pyc

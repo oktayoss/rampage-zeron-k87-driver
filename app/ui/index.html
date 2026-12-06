@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zeron Control</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" data-icon="keyboard"></div>
+        <div>
+          <div class="brand-name">Zeron Control</div>
+          <div class="brand-sub">Rampage K87 Zeron</div>
+        </div>
+      </div>
+      <nav id="nav">
+        <button class="nav-item active" data-view="overview"><span data-icon="grid"></span>Genel Bakış</button>
+        <button class="nav-item" data-view="keyboard"><span data-icon="keyboard"></span>Klavye</button>
+        <button class="nav-item" data-view="macros"><span data-icon="zap"></span>Makrolar<span class="badge" id="nav-macro-count">0</span></button>
+        <button class="nav-item" data-view="remap"><span data-icon="swap"></span>Tuş Atama<span class="badge" id="nav-remap-count">0</span></button>
+        <button class="nav-item" data-view="settings"><span data-icon="sliders"></span>Ayarlar</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="engine">
+          <div>
+            <div class="label">Makro motoru</div>
+            <div class="sub" id="engine-sub">Etkin</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="engine-toggle" checked><span></span></label>
+        </div>
+        <div class="mini-status">
+          <span class="dot" id="mini-dot"></span>
+          <div>
+            <div class="label" id="mini-mode">Bağlanıyor…</div>
+            <div class="sub" id="mini-battery">Pil: —</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- GENEL BAKIŞ -->
+      <section class="view active" id="view-overview">
+        <div class="page-head">
+          <div>
+            <h1>Genel Bakış</h1>
+            <p>Klavyenin bağlantı ve pil durumu</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="btn-refresh"><span data-icon="refresh"></span>Yenile</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card hero span-2">
+            <div class="hero-top">
+              <div class="card-title" style="margin:0"><span data-icon="signal"></span>Bağlantı</div>
+              <span class="badge" id="conn-badge">—</span>
+            </div>
+            <div class="hero-mode" id="conn-mode">Bağlanıyor…</div>
+            <div class="hero-sub" id="conn-sub">Durum okunuyor</div>
+            <div class="slots" id="slots"></div>
+            <div class="info-rows" id="conn-info"></div>
+          </div>
+
+          <div class="card battery">
+            <div class="card-title" style="align-self:flex-start"><span data-icon="battery"></span>Pil</div>
+            <div class="ring" id="ring">
+              <svg viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/>
+                  </linearGradient>
+                </defs>
+                <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+                <circle class="bar" id="ring-bar" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"
+                        stroke="url(#ringGrad)" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+              </svg>
+              <div class="ring-bolt" data-icon="bolt"></div>
+              <div class="ring-label"><div class="ring-value" id="ring-value">—</div></div>
+            </div>
+            <span class="badge" id="charge-badge">Bilinmiyor</span>
+            <div class="battery-note" id="battery-note"></div>
+          </div>
+
+          <div class="card stat">
+            <div class="card-title"><span data-icon="zap"></span>Makrolar</div>
+            <div class="stat-value" id="stat-macros">0</div>
+            <div class="stat-sub" id="stat-macros-sub">etkin makro</div>
+            <button class="btn" data-goto="macros"><span data-icon="plus"></span>Makro ekle</button>
+          </div>
+
+          <div class="card stat">
+            <div class="card-title"><span data-icon="swap"></span>Tuş atamaları</div>
+            <div class="stat-value" id="stat-remaps">0</div>
+            <div class="stat-sub">etkin atama</div>
+            <button class="btn" data-goto="remap"><span data-icon="plus"></span>Atama ekle</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span data-icon="clock"></span>Son etkinlik</div>
+            <ul class="activity" id="activity"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- KLAVYE -->
+      <section class="view" id="view-keyboard">
+        <div class="page-head">
+          <div>
+            <h1>Klavye</h1>
+            <p>Bir tuşa tıklayıp makro veya atama ekle. Pencere öndeyken bastığın tuşlar haritada yanar.</p>
+          </div>
+          <div class="legend">
+            <span><i class="sw sw-macro"></i>Makro</span>
+            <span><i class="sw sw-remap"></i>Tuş ataması</span>
+            <span><i class="sw sw-both"></i>İkisi birden</span>
+          </div>
+        </div>
+        <div class="card kb-card" id="kb-card"><div class="kb" id="kb"></div></div>
+        <div class="card" id="key-detail" style="margin-top:16px"></div>
+        <p class="muted small" style="margin-top:14px">Dizilim, Rampage K87 Zeron'un Türkçe Q %75 düzenine göre çizildi. Tuş etiketleri Windows'taki klavye düzeninden okunur.</p>
+      </section>
+
+      <!-- MAKROLAR -->
+      <section class="view" id="view-macros">
+        <div class="page-head">
+          <div>
+            <h1>Makrolar</h1>
+            <p>Bir tuşa veya kısayola tuş dizisi, metin ve bekleme ata</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost" id="btn-stop-all"><span data-icon="stop"></span>Çalışanları durdur</button>
+            <button class="btn primary" id="btn-new-macro"><span data-icon="plus"></span>Yeni makro</button>
+          </div>
+        </div>
+        <div class="split">
+          <div class="card list" id="macro-list"></div>
+          <div class="card" id="macro-editor"></div>
+        </div>
+      </section>
+
+      <!-- TUŞ ATAMA -->
+      <section class="view" id="view-remap">
+        <div class="page-head">
+          <div>
+            <h1>Tuş Atama</h1>
+            <p>Bir tuşa kısayol, program veya site açma, metin yazma ya da makro ata</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn primary" id="btn-new-remap"><span data-icon="plus"></span>Yeni atama</button>
+          </div>
+        </div>
+        <div class="notice">
+          <span data-icon="info"></span>
+          <div>Atamalar ve makrolar uygulama arka planda (sistem tepsisinde) çalışırken geçerlidir. Windows hangi klavyeden geldiğini ayırt etmediği için bilgisayara bağlı <b>tüm klavyelerde</b> geçerli olurlar.</div>
+        </div>
+        <div class="remaps" id="remap-list"></div>
+      </section>
+
+      <!-- AYARLAR -->
+      <section class="view" id="view-settings">
+        <div class="page-head">
+          <div>
+            <h1>Ayarlar</h1>
+            <p>Uygulama davranışı ve cihaz bilgileri</p>
+          </div>
+        </div>
+        <div class="settings" id="settings"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="modal"></div>
+  <div id="toasts"></div>
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+  <script src="app.js"></script>
+</body>
+</html>
