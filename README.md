@@ -7,7 +7,7 @@
 ## İndir ve kur
 
 1. Sağdaki **Releases** bölümünden en son `ZeronControlSetup-....exe` dosyasını indir.
-2. Çalıştır ve kurulumu tamamla. **"Masaüstü simgesi oluştur"** kutusu işaretli gelir; istemezsen işareti kaldır.
+2. Çalıştır ve kurulumu tamamla. **"Masaüstü simgesi oluşturulsun"** kutusu işaretli gelir; istemezsen işareti kaldır.
 3. Uygulama Başlat menüsüne eklenir: Windows aramasında **Zeron Control** yazarak açabilirsin.
 
 > Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır**'a tıkla. Uygulama imzalı olmadığı için bu uyarı çıkar.
