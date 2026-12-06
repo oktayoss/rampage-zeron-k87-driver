@@ -12,6 +12,8 @@
 
 > Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır**'a tıkla. Uygulama imzalı olmadığı için bu uyarı çıkar.
 
+İstersen zip'teki klasörde `install.ps1`'e sağ tıklayıp **PowerShell ile çalıştır** diyerek uygulamayı kurabilirsin: programlar klasörüne kopyalanır, masaüstüne ve Başlat menüsüne kısayol eklenir (Windows aramasında "Zeron Control" diye çıkar). Kaldırmak için `install.ps1 -Uninstall`.
+
 `ui` klasörü exe'nin yanında kalmalı. Windows 10/11 gerekir; WebView2 Runtime Windows 11'de ve güncel Windows 10'da zaten yüklüdür, yoksa [Microsoft'tan](https://developer.microsoft.com/microsoft-edge/webview2/) indirilebilir.
 
 ## Özellikler
