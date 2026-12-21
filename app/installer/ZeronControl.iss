@@ -2,7 +2,7 @@
 ; Derleme: app\installer.bat  →  app\build\ZeronControlSetup-<sürüm>.exe
 
 #define AppName "Zeron Control"
-#define AppVersion "1.1.0"
+#define AppVersion "1.3.0"
 #define AppExe "ZeronControl.exe"
 
 [Setup]

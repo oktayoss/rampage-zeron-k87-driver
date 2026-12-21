@@ -11,6 +11,23 @@ const LOCALE = LANG === 'tr' ? 'tr-TR' : 'en-US';
 
 // Anahtar: Türkçe metin. {ad} yer tutucuları t() parametreleriyle doldurulur.
 const EN = {
+  'Uygula': 'Apply',
+  'Tasarım turu': 'Design tour',
+  'Örnek veriler': 'Sample data',
+  'Önceki': 'Previous',
+  'Sonraki': 'Next',
+  'Arayüz tasarımı': 'Interface design',
+  'Klasik': 'Classic',
+  'Grafit': 'Graphite',
+  'Mor ve turkuaz': 'Violet and cyan',
+  'Nane yeşili': 'Mint green',
+  'Okyanus mavisi': 'Ocean blue',
+  'Lila': 'Lilac',
+  'Lavanta ve pembe': 'Lavender and pink',
+  'Sıcak turuncu': 'Warm orange',
+  'Son ölçüm': 'Last reading',
+  'Ayrıntılar': 'Details',
+  'Tuşları düzenle': 'Edit keys',
   // --- index.html ---
   'Genel Bakış': 'Overview',
   'Klavye': 'Keyboard',

@@ -455,10 +455,11 @@ body.light:not(.mica) .toast { background: #fff; }
   color: var(--text); font-size: 13px; font-weight: 600; overflow: hidden;
   transition: transform 0.08s, box-shadow 0.15s, background 0.2s;
 }
-body.light .key { background: linear-gradient(180deg, #fff, #eceef6); box-shadow: inset 0 -3px 0 rgba(20,24,50,0.13), inset 0 0 0 1px rgba(20,24,50,0.09); }
+body.light .key:where(:not(.has-macro,.has-remap)) { background: linear-gradient(180deg, #fff, #eceef6); box-shadow: inset 0 -3px 0 rgba(20,24,50,0.13), inset 0 0 0 1px rgba(20,24,50,0.09); }
 .key:hover { box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35), inset 0 0 0 1.5px var(--accent); }
 .key.sel { box-shadow: inset 0 -3px 0 rgba(0,0,0,0.3), 0 0 0 2px var(--accent), 0 0 20px rgba(124,92,255,0.55); z-index: 2; }
-.key.pressed { transform: translateY(2px) scale(0.96); background: rgba(255,255,255,0.28) !important; box-shadow: 0 0 18px rgba(255,255,255,0.35); }
+#kb .key.pressed { transform: translateY(2px) scale(0.96); background: var(--grad) !important; color: white; box-shadow: 0 0 0 2px var(--accent), 0 0 16px var(--accent); z-index: 3; }
+#kb .key.pressed :is(.k-label,.k-fn) { color:white; -webkit-text-fill-color:white; }
 .key .k-label { line-height: 1.15; white-space: nowrap; font-size: clamp(9.5px, calc(var(--u) * 0.26), 13px); }
 .key .k-sub { font-size: clamp(7px, calc(var(--u) * 0.18), 9.5px); line-height: 1.15; font-weight: 600; opacity: 0.92; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .key.small .k-label { font-size: clamp(8.5px, calc(var(--u) * 0.22), 11px); }

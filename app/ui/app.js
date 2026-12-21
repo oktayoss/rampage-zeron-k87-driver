@@ -57,7 +57,8 @@ function fmtTime(ms) {
 }
 
 /* ================= köprü ================= */
-const host = window.chrome && window.chrome.webview;
+const preview = window !== window.top;
+const host = !preview && window.chrome && window.chrome.webview;
 const send = o => host && host.postMessage(JSON.stringify(o));
 
 /* ================= tuş tabloları ================= */
@@ -93,9 +94,18 @@ const sameCombo = (a, b) => a && b && a.vk && a.vk === b.vk && !!a.ctrl === !!b.
 const DEFAULT_SETTINGS = { autostart: false, closeToTray: true, notify: true, lowBattery: 20, theme: 'dark', pollDongle: true, enabled: true, autoUpdate: true };
 const S = { config: null, status: null, info: {}, view: 'overview', selMacro: null, rec: null, picker: null, running: new Set(), activity: [], kbSel: null, pressed: new Set(), caps: false, knobTimer: 0, update: null };
 
+const DESIGNS = [
+  ['classic', 'Klasik', 'Mor ve turkuaz'],
+  ['graphite', 'Grafit', 'Nane yeşili'],
+  ['orbit', 'Orbit', 'Okyanus mavisi'],
+  ['lilac', 'Lila', 'Lavanta ve pembe'],
+  ['ada', 'Ada', 'Sıcak turuncu']
+];
+
 function normalize(c) {
   c = c && typeof c === 'object' ? c : {};
   c.settings = Object.assign({}, DEFAULT_SETTINGS, c.settings || {});
+  if (!DESIGNS.some(([id]) => id === c.settings.design)) c.settings.design = 'classic';
   c.macros = Array.isArray(c.macros) ? c.macros : [];
   c.remaps = Array.isArray(c.remaps) ? c.remaps : [];
   c.macros.forEach(m => { m.steps = Array.isArray(m.steps) ? m.steps : []; m.mode = m.mode || 'once'; });
@@ -221,6 +231,7 @@ function renderAll() {
 }
 
 function applyTheme() {
+  document.body.dataset.design = S.config.settings.design;
   document.body.classList.toggle('light', S.config.settings.theme === 'light');
   document.body.classList.toggle('mica', !!S.info.mica);
 }
@@ -237,6 +248,7 @@ function renderCounts() {
 }
 
 function go(view) {
+  if (view !== S.view) $('main').scrollTop = 0;
   if (S.rec) stopRecording();
   S.view = view;
   $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
@@ -269,6 +281,8 @@ function renderStatus() {
   else if (dongle.present && !dongle.polled) sub = t("2.4G algılama kapalı. Ayarlar'dan açabilirsin.");
   else sub = t('Klavye kapalı ya da uykuda olabilir. Bir tuşa bas veya kanal seç.');
   $('#conn-sub').textContent = sub;
+  updateSummary('keyboard', $('#conn-mode').textContent, st.battery, connected,
+    st.batterySource !== 'live' ? t('Son ölçüm') : '');
 
   const slots = [
     { id: 'BT1', icon: 'bluetooth', name: 'Bluetooth 1' },
@@ -308,7 +322,7 @@ function loadHist() {
   try { return JSON.parse(localStorage.getItem('zc.battery') || '[]'); } catch { return []; }
 }
 function recordBattery(st) {
-  if (!(st.battery >= 0) || !st.batteryTime) return;
+  if (!host || !(st.battery >= 0) || !st.batteryTime) return;
   let h = loadHist();
   const last = h[h.length - 1];
   if (!last || last.t !== st.batteryTime) {
@@ -1273,6 +1287,17 @@ function renderSettings() {
   const row = (k, v) => `<div class="info-row"><span class="k">${k}</span><span>${esc(v)}</span></div>`;
   $('#settings').innerHTML = `
     <div class="card">
+      <div class="design-head"><div class="card-title">${ic('grid')}${t('Arayüz tasarımı')}</div>
+        <button class="btn" id="tour-start">${t('Tasarım turu')} →</button></div>
+      <div class="designs">
+        ${DESIGNS.map(([id, name, description]) => `
+          <button class="design-choice" data-style="${id}" aria-pressed="${s.design === id}">
+            <span class="sample" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <strong>${t(name)}</strong><span class="small muted">${t(description)}</span>
+          </button>`).join('')}
+      </div>
+    </div>
+    <div class="card">
       <div class="card-title">${ic('sliders')}${t('Genel')}</div>
       ${toggleRow('autostart', t('Windows açılışında başlat'), t('Oturum açınca uygulama sistem tepsisinde gizli olarak başlar.'))}
       ${toggleRow('closeToTray', t('Kapatınca sistem tepsisine küçült'), t("Pencereyi kapatsan da makrolar çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıklayıp Çıkış'ı seç."))}
@@ -1397,6 +1422,15 @@ function onSettingsClick(e) {
   if (e.target.closest('[data-update]')) return onUpdateClick(e);
   const lg = e.target.closest('[data-lang]');
   if (lg) { setLanguage(lg.dataset.lang); return; }
+  if (e.target.closest('#tour-start')) { startTour(); return; }
+  const design = e.target.closest('.design-choice');
+  if (design) {
+    S.config.settings.design = design.dataset.style;
+    applyTheme();
+    $$('.design-choice').forEach(btn => btn.setAttribute('aria-pressed', String(btn === design)));
+    save();
+    return;
+  }
   const th = e.target.closest('[data-theme]');
   if (th) { S.config.settings.theme = th.dataset.theme; save(); applyTheme(); renderSettings(); renderUpdate(); return; }
   const b = e.target.closest('[data-act]');
@@ -1430,9 +1464,70 @@ function onImport(e) {
 }
 
 /* ================= başlat ================= */
+function startTour() {
+  if (preview) return;
+  const views = $$('#nav [data-view]').map(b => b.dataset.view);
+  const dialog = document.createElement('dialog');
+  dialog.id = 'tour';
+  dialog.setAttribute('aria-label', t('Tasarım turu'));
+  dialog.innerHTML = `<div class="tour-bar">
+    <div class="segmented">${DESIGNS.map(([id, name]) => `<button data-look="${id}">${t(name)}</button>`).join('')}</div>
+    <button class="btn" data-step="-1" aria-label="${t('Önceki')}">←</button>
+    <strong aria-live="polite"></strong>
+    <button class="btn" data-step="1" aria-label="${t('Sonraki')}">→</button>
+    <span class="small muted">${t('Örnek veriler')}</span>
+    <button class="btn" id="tour-theme"></button>
+    <button class="btn primary" id="tour-apply">${t('Uygula')}</button>
+    <button class="btn" id="tour-close">${t('Kapat')}</button>
+  </div><iframe title="${t('Tasarım turu')}" tabindex="-1"></iframe>`;
+  document.body.append(dialog);
+  let index = 0, design = S.config.settings.design;
+  let light = S.config.settings.theme === 'light';
+  function show() {
+    const view = views[index];
+    dialog.querySelector('strong').textContent = `${index + 1}/${views.length} · ${$('#view-' + view + ' h1').textContent}`;
+    dialog.querySelectorAll('[data-look]').forEach(b => {
+      b.classList.toggle('on', b.dataset.look === design);
+      b.setAttribute('aria-pressed', String(b.dataset.look === design));
+    });
+    dialog.querySelector('#tour-theme').textContent = light ? '☾ ' + t('Koyu') : '☀ ' + t('Açık');
+    dialog.querySelector('iframe').src = `index.html?lang=${LANG}&design=${design}&theme=${light ? 'light' : 'dark'}&screen=${view}`;
+  }
+  dialog.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'tour-close') return dialog.close();
+    if (b.id === 'tour-apply') {
+      dialog.close();
+      if (light !== (S.config.settings.theme === 'light')) {
+        $('#theme-seg [data-theme="' + (light ? 'light' : 'dark') + '"]').click();
+      }
+      $('.design-choice[data-style="' + design + '"]').click();
+      return;
+    }
+    if (b.dataset.look) design = b.dataset.look;
+    if (b.id === 'tour-theme') light = !light;
+    if (b.dataset.step) index = (index + Number(b.dataset.step) + views.length) % views.length;
+    show();
+  };
+  const navigate = e => {
+    if (e.source !== dialog.querySelector('iframe').contentWindow || !views.includes(e.data)) return;
+    index = views.indexOf(e.data);
+    show();
+  };
+  window.addEventListener('message', navigate);
+  dialog.onclose = () => {
+    window.removeEventListener('message', navigate);
+    dialog.remove();
+  };
+  dialog.showModal();
+  show();
+}
+
 function init() {
   translateDom();
   hydrateIcons();
+  createSummaries();
   $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
   $$('[data-goto]').forEach(b => b.addEventListener('click', () => (b.dataset.goto === 'macros' ? newMacro() : newRemap())));
   $('#btn-refresh').addEventListener('click', () => { send({ cmd: 'refresh' }); toast(t('Durum yenileniyor'), '', 'refresh'); });
@@ -1483,7 +1578,9 @@ function init() {
     if (location.hash === '#settings') S.startView = 'settings';
   } else {
     // Tarayıcıda önizleme için örnek veri
+    const params = new URLSearchParams(location.search);
     const demo = {
+      settings: { design: params.get('design'), theme: params.get('theme') || 'dark' },
       macros: [
         { id: 'm1', name: t('E-posta imzası'), enabled: true, mode: 'once', trigger: { vk: 0x7C, name: 'F13' },
           steps: [{ t: 'text', s: t('Saygılarımla,') }, { t: 'delay', ms: 120 }, { t: 'key', vk: 0x0D, name: 'Enter', a: 'press' }] },
@@ -1494,11 +1591,29 @@ function init() {
     };
     onMessage({ type: 'init', config: demo, version: 'önizleme', hookOk: true, mica: false });
     document.body.classList.add('noanim');
-    if (location.hash === '#ae') { go('remap'); openActionEditor(0x24, 'Home'); }
+    if (preview && $$('#nav [data-view]').some(b => b.dataset.view === params.get('screen'))) {
+      S.kbSel = 'knob';
+      go(params.get('screen'));
+    }
+    else if (location.hash === '#ae') { go('remap'); openActionEditor(0x24, 'Home'); }
     else if (location.hash) { const [v, sel] = location.hash.slice(1).split('='); S.kbSel = sel || 'knob'; go(v); }
     if (new URLSearchParams(location.search).has('upd')) onMessage({ type: 'update', state: 'available', latest: 'v1.2.0', current: '1.1.0', notes: '' });
     onMessage({ type: 'status', mode: 'BT1', dongle: { present: true, linked: 0, polled: true }, bt: [{ name: 'Rampage Zeron BT1', slot: 'BT1', connected: true, battery: 99 }], battery: 99, batteryTime: Date.now(), batterySource: 'live', time: Date.now() });
   }
 }
 
+if (preview) {
+  document.addEventListener('click', e => {
+    if (e.target.closest('.summary .more')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const nav = e.target.closest('[data-view],[data-goto-view],.open-device');
+    if (nav) {
+      const view = nav.dataset.view || nav.dataset.gotoView || nav.closest('.summary').id.slice('summary-'.length);
+      window.parent.postMessage(view, '*');
+    }
+  }, true);
+  document.addEventListener('keydown', e => e.stopImmediatePropagation(), true);
+}
 init();
+if (!host && !preview && new URLSearchParams(location.search).has('tour')) startTour();

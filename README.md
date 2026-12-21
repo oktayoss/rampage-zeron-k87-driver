@@ -6,7 +6,7 @@
 
 ## İndir ve kur
 
-1. Sağdaki **Releases** bölümünden en son `ZeronControlSetup-....exe` dosyasını indir.
+1. [Son sürümden](https://github.com/oktayoss/rampage-zeron-k87-driver/releases/latest) `ZeronControlSetup-....exe` dosyasını indir.
 2. Çalıştır ve kurulumu tamamla. **"Masaüstü simgesi oluşturulsun"** kutusu işaretli gelir; istemezsen işareti kaldır.
 3. Uygulama Başlat menüsüne eklenir: Windows aramasında **Zeron Control** yazarak açabilirsin.
 
@@ -17,6 +17,9 @@
 Yönetici izni gerekmez. Kaldırmak için: **Ayarlar → Uygulamalar → Zeron Control → Kaldır**. Windows 10/11 gerekir; WebView2 Runtime Windows 11'de ve güncel Windows 10'da zaten yüklüdür, yoksa [Microsoft'tan](https://developer.microsoft.com/microsoft-edge/webview2/) indirilebilir.
 
 ## Özellikler
+
+- **Genel Bakış** ekranında bağlantıyı ve pil seviyesini tek kartta görebilir, **Ayrıntılar** ile bağlantı kanallarını inceleyebilirsin.
+- **Ayarlar → Arayüz tasarımı** bölümünde Klasik, Grafit, Orbit, Lila ve Ada renklerinden birini seçebilirsin. **Tasarım turu** ile beş sayfayı açık ve koyu temada önizleyebilirsin. Renk değiştiğinde yerleşim sabit kalır.
 
 - **Bağlantı durumu:** Klavyenin Bluetooth 1, Bluetooth 2 ya da 2.4 GHz alıcı üzerinden bağlı olduğunu canlı gösterir.
 - **Pil:** Bluetooth üzerinden pil yüzdesi, şarj olup olmadığı tahmini ve düşük pil bildirimi.
@@ -67,6 +70,8 @@ Geliştirmeye açık bir proje: hata bildirimi için **Issues**, değişiklik i�
 Arayüz `app/ui` klasöründe (HTML/CSS/JS), cihaz ve makro motoru `app/src` klasöründe (C++). Arayüzde yaptığın değişikliği görmek için yeniden derlemeye gerek yok: dosyaları `app/build/ui` klasörüne kopyalayıp uygulamayı yeniden başlatman yeterli.
 
 ## Lisans
+
+Klavye görselinin kaynağı [Rampage RM-K87 Zeron ürün sayfasıdır](https://www.rampage.com.tr/products/rm-k87-zeron-beyaz-2-4g-bt-wireless-rgb-aydinlatmali-q-75-membrane-gaming-oyuncu-klavye). Aşağıdaki lisans proje kodu içindir.
 
 [MIT](LICENSE). Kodu serbestçe kullanabilir, değiştirebilir ve dağıtabilirsin; lisans metnini korumak yeterli.
 

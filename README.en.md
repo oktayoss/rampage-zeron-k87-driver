@@ -8,7 +8,7 @@ An unofficial Windows control app for the **Rampage K87 Zeron** keyboard. The ke
 
 ## Download and install
 
-1. Download the latest `ZeronControlSetup-....exe` from **Releases** on the right.
+1. Download `ZeronControlSetup-....exe` from the [latest release](https://github.com/oktayoss/rampage-zeron-k87-driver/releases/latest).
 2. Run it and finish the setup. The **"Create a desktop shortcut"** box comes checked; uncheck it if you don't want one.
 3. The app is added to the Start menu: type **Zeron Control** in Windows search to open it.
 
@@ -19,6 +19,9 @@ An unofficial Windows control app for the **Rampage K87 Zeron** keyboard. The ke
 No admin rights needed. To remove it: **Settings → Apps → Zeron Control → Uninstall**. Requires Windows 10/11. The WebView2 Runtime is preinstalled on Windows 11 and up-to-date Windows 10; otherwise get it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 ## Features
+
+- **Overview** shows the keyboard connection and battery level in one card. Open **Details** to see the connection channels.
+- **Settings → Interface design** offers five color schemes. Try Classic, Graphite, Orbit, Lilac and Ada across all five pages in light or dark mode with **Design tour**. The layout stays the same when you switch colors.
 
 - **Connection status:** Shows live whether the keyboard is connected via Bluetooth 1, Bluetooth 2 or the 2.4 GHz receiver.
 - **Battery:** Battery percentage over Bluetooth, a charging estimate and a low-battery notification.
@@ -69,6 +72,8 @@ Contributions are welcome: open an **Issue** to report a bug or a **Pull Request
 The interface lives in `app/ui` (HTML/CSS/JS); the device and macro engine in `app/src` (C++). To see an interface change you don't need to rebuild: copy the files into `app/build/ui` and restart the app.
 
 ## License
+
+The keyboard image comes from the [Rampage RM-K87 Zeron product page](https://www.rampage.com.tr/products/rm-k87-zeron-beyaz-2-4g-bt-wireless-rgb-aydinlatmali-q-75-membrane-gaming-oyuncu-klavye). The license below covers the project code.
 
 [MIT](LICENSE). You are free to use, modify and distribute the code; just keep the license notice.
 

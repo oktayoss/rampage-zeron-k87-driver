@@ -28,7 +28,7 @@ constexpr wchar_t kClass[] = L"ZeronControlWindow";
 constexpr wchar_t kTitle[] = L"Zeron Control";
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kRunValue[] = L"ZeronControl";
-constexpr char kVersion[] = "1.1.0";
+constexpr char kVersion[] = "1.3.0";
 
 constexpr UINT WM_APP_TRAY = WM_APP + 1;
 constexpr UINT WM_APP_SHOW = WM_APP + 2;

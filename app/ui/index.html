@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeron Control</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="designs.css">
+  <link rel="stylesheet" href="daily.css">
 </head>
 <body>
   <div class="app">
@@ -56,6 +58,7 @@
         </div>
 
         <div class="grid">
+          <article class="device">
           <div class="card hero span-2">
             <div class="hero-top">
               <div class="card-title" style="margin:0"><span data-icon="signal"></span>Bağlantı</div>
@@ -87,6 +90,7 @@
             <div class="battery-note" id="battery-note"></div>
           </div>
 
+          </article>
           <div class="card stat">
             <div class="card-title"><span data-icon="zap"></span>Makrolar</div>
             <div class="stat-value" id="stat-macros">0</div>
@@ -179,6 +183,7 @@
   <div id="toasts"></div>
   <input type="file" id="import-file" accept=".json,application/json" hidden>
   <script src="i18n.js"></script>
+  <script src="keyboard.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
